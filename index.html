@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A4527">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IH Chantier">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>IH Chantier</title>
+<style>
+:root{--bleu:#0A4527;--acc:#1B7A3E;--fond:#F4F6F9;--bord:#DCE2EA;--txt:#0A4527;--mut:#5F6B7A;--ok:#1F6B47;--okf:#DDF1E6;--att:#8A4510;--attf:#FDECD8;--err:#A32D2D;--errf:#FCEBEB}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--txt);background:var(--fond);-webkit-text-size-adjust:100%}
+header{border-bottom:3px solid #D8352B;position:sticky;top:0;z-index:5;background:var(--bleu);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+#lang{margin-left:auto;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:4px 6px;font:inherit;font-size:13px;width:auto}#lang option{color:#000}
+header h1{font-size:17px;margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .etat{font-size:12px;opacity:.85;white-space:nowrap}
+main{padding:12px 12px calc(84px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--bord);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:8px 2px 7px;font:inherit;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--acc);font-weight:600}
+nav button.princ{flex:1.35;margin:-14px 4px 4px;padding:9px 4px 8px;border-radius:16px;background:linear-gradient(160deg,#1B7A3E,#0A4527);color:#fff;box-shadow:0 4px 14px rgba(10,69,39,.35);font-weight:700}
+nav button.princ[aria-current=page]{color:#fff;outline:3px solid #F2A39C;outline-offset:1px}
+nav button .bdg{position:absolute;margin:-4px 0 0 18px;background:#D33;color:#fff;border-radius:9px;font-size:10px;min-width:16px;padding:0 4px;line-height:16px}
+.jr{border-radius:14px;overflow:hidden}.jr .jh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.jr .jh h2{margin:0;flex:1}
+.hchip{background:#E6F3E9;color:#0A4527;border-radius:999px;padding:2px 9px;font-weight:700;font-size:13px;white-space:nowrap}
+.chr{border:1px solid #E5E9EF;border-left:5px solid var(--c,#1B7A3E);border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}
+.chr .tt{display:flex;gap:8px;align-items:flex-start}.chr .tt .x{flex:1;min-width:0}
+.acts{display:flex;gap:6px;margin-top:8px}.acts .btn{flex:1;padding:8px 4px;font-size:13px;margin:0}
+.fl{border:0;background:#F1F4F8;border-radius:8px;width:34px;height:34px;font-size:18px;flex:none}
+.ag{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.ag .c{min-height:58px;border-radius:8px;background:#F6F8FB;padding:3px;font-size:11px;position:relative}
+.ag .c.o{opacity:.45}.ag .c.t{outline:2px solid #1B7A3E}.ag .c.s{background:#E6F3E9}.ag .n{font-weight:700;font-size:11px;color:#475467}
+.ag .b{display:block;border-radius:4px;color:#fff;padding:1px 3px;margin-top:2px;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agh{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;font-size:11px;color:#667085;text-align:center;margin-bottom:3px}
+.carte{background:#fff;border:1px solid var(--bord);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.carte h2{font-size:16px;margin:0 0 6px}
+.mut{color:var(--mut);font-size:14px}.pt{font-size:13px}
+.btn{display:block;width:100%;border:1px solid var(--bord);background:#fff;color:var(--txt);border-radius:12px;padding:13px 12px;font:inherit;font-weight:600;text-align:center;margin:8px 0 0;cursor:pointer;text-decoration:none}
+.btn.pr{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.fin{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.btn.sm{display:inline-block;width:auto;padding:8px 12px;margin:0;font-size:14px}
+.btn:disabled{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:1px solid var(--bord);background:#fff;border-radius:20px;padding:8px 13px;font:inherit;font-size:14px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.lig{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #EEF1F5}
+.lig:first-of-type{border-top:0}
+.pill{display:inline-block;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:600}
+.p-ok{background:var(--okf);color:var(--ok)}.p-att{background:var(--attf);color:var(--att)}.p-err{background:var(--errf);color:var(--err)}
+select,input,textarea{font:inherit;width:100%;border:1px solid var(--bord);border-radius:10px;padding:11px;background:#fff;color:var(--txt)}
+textarea{min-height:90px}
+label.f{display:block;margin:10px 0 0;font-size:14px;color:var(--mut)}
+label.f>*{margin-top:4px}
+.gantt{position:relative;margin-top:4px}
+.gh{display:grid;font-size:11px;color:var(--mut);text-align:center}
+.gb{position:relative;height:26px;margin:4px 0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/var(--n) - 1px),#EEF1F5 calc(100%/var(--n) - 1px),#EEF1F5 calc(100%/var(--n)))}
+.gb span{position:absolute;top:2px;bottom:2px;background:#DCE9F8;border:1px solid #9DBCE4;border-radius:6px;font-size:11px;padding:2px 5px;overflow:hidden;white-space:nowrap;color:#1E4E86}
+.auj{background:#FFF7E0!important}
+.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grille img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#E9EDF2}
+.vigs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.vig{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;background:#E9EDF2;flex:none}
+.vig img{width:100%;height:100%;object-fit:cover;display:block}
+.vig .x{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:12px;border:0;background:rgba(10,69,39,.85);color:#fff;font-size:14px;line-height:24px;padding:0;cursor:pointer}
+.vig .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#555;padding:4px;text-align:center;word-break:break-all}
+.duo{display:flex;gap:8px}.duo .btn{flex:1}
+.lb{position:fixed;inset:0;background:rgba(10,18,32,.94);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.lb img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:6px;background:#222;min-width:120px;min-height:90px}
+.lbh{position:absolute;top:calc(8px + env(safe-area-inset-top));left:12px;right:8px;display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:13px;gap:8px}
+.lbh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbx{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:20px;width:40px;height:40px;font-size:24px;line-height:40px;padding:0;cursor:pointer}
+.lbb{width:100%;max-width:420px}.lbb .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+.big{font-size:30px;font-weight:700;letter-spacing:.5px}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));background:#0A4527;color:#fff;padding:12px 14px;border-radius:12px;z-index:9;font-size:15px}
+.demo{background:#FFF3C4;color:#6B4E00;font-size:13px;padding:8px 12px;border-radius:10px;margin:0 0 10px}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><h1 id="titre">IH Chantier</h1><select id="lang" aria-label="Langue" data-notr onchange="choisirLangue(this.value)"></select><span class="etat" id="etat"></span></header>
+<main id="Z"><div class="carte mut">Chargement…</div></main>
+<nav id="nav"></nav>
+<script>
+"use strict";
+/* =====================================================================
+   IH Chantier — application des ouvriers (téléphone / tablette)
+   Échange avec la plateforme par Dropbox (espace d'équipe), dossier « _App chantier » :
+     config.json                         ← plateforme : machines, types de prestation, sous-dossiers, GPS, ouvriers (id, nom, email)
+     <ouvrier>/planning.json             ← plateforme : chantiers, tâches, feuille de route, jours validés, réponses
+     <ouvrier>/pointages/<date>.json     → application : la journée (tranches par chantier, machines, prestation, GPS au pointage)
+     <ouvrier>/questions/<id>.json       → application : questions au bureau
+   Photos → directement dans le dossier du chantier (sous-dossier « photos » des paramètres), nom d'origine conservé.
+   Sans réseau : tout est gardé sur le téléphone et envoyé au retour de la connexion.
+   ===================================================================== */
+const APP={version:"1.0.0",cle:"",              /* clé de l'app Dropbox (renseignée à la mise en ligne) */
+  base:"/Gaston Miesse/Dossiers chantiers IH pour ouvriers/_App chantier"};
+const DEMO=!APP.cle||/[?&]demo=1/.test(location.search);
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>{ const z=new Date(d); z.setMinutes(z.getMinutes()-z.getTimezoneOffset()); return z.toISOString().slice(0,10) };
+const auj=()=>iso(new Date());
+const hm=d=>{ const z=new Date(d); return String(z.getHours()).padStart(2,"0")+":"+String(z.getMinutes()).padStart(2,"0") };
+const jourFr=s=>new Date(s+"T12:00:00").toLocaleDateString(LOCALE(),{weekday:"short",day:"numeric",month:"numeric"});
+const duree=m=>`${Math.floor(m/60)} h ${String(Math.round(m%60)).padStart(2,"0")}`;
+const ajJ=(s,n)=>{ const d=new Date(s+"T12:00:00"); d.setDate(d.getDate()+n); return iso(d) };
+const LS={get:(k,v)=>{ try{ const x=localStorage.getItem("ihc:"+k); return x==null?v:JSON.parse(x) }catch(e){ return v } },set:(k,v)=>{ try{ localStorage.setItem("ihc:"+k,JSON.stringify(v)) }catch(e){} }};
+/* ---------------- langue : français, roumain, italien ----------------
+   L'écran est écrit en français ; chaque texte affiché est traduit au vol (dictionnaire de l'application + traductions envoyées par la plateforme pour les postes, tâches, réponses…). */
+const LANGUES={fr:"FR",ro:"RO",it:"IT"};
+const langue=()=>{ let l=LS.get("lang",null); if(!l) try{ l=(S.moi&&S.moi.langue)||(S.plan&&S.plan.langue) }catch(e){} return LANGUES[l]?l:"fr" };
+const LOCALE=()=>({fr:"fr-BE",ro:"ro-RO",it:"it-IT"})[langue()];
+const DICO={"ro": {"Pointage": "Pontaj", "Mes heures": "Orele mele", "Planning": "Planificare", "Feuille de route": "Foaie de parcurs", "Chantier": "Șantier", "Questions": "Întrebări", "Langue": "Limbă", "Ma journée": "Ziua mea", "Aujourd'hui": "Astăzi", "Jour précédent": "Ziua precedentă", "Jour suivant": "Ziua următoare", "Prévu": "Planificat", "Prévu aujourd'hui": "Planificat astăzi", "Rien de prévu.": "Nimic planificat.", "Type de journée": "Tipul zilei", "Travail": "Lucru", "Congé": "Concediu", "Maladie": "Boală", "Jour férié": "Zi de sărbătoare legală", "Intempérie": "Intemperii", "Petit chômage": "Concediu pentru evenimente familiale", "Formation": "Formare", "Récupération": "Recuperare", "Absence non justifiée": "Absență nemotivată", "Aucune tranche pointée.": "Niciun interval pontat.", "＋ Ajouter une tranche": "＋ Adaugă un interval", "Ajouter une tranche": "Adaugă un interval", "Modifier la tranche": "Modifică intervalul", "Supprimer cette tranche": "Șterge acest interval", "Supprimer cette tranche ?": "Ștergi acest interval?", "Tranche supprimée": "Interval șters", "Tranche modifiée": "Interval modificat", "Remarque": "Observație", "Remarque enregistrée": "Observație salvată", "Retard de livraison, problème sur chantier…": "Întârziere la livrare, problemă pe șantier…", "Journée non travaillée : aucune heure à pointer.": "Zi nelucrată: nu sunt ore de pontat.", "Les heures ci-dessous sont celles corrigées par le bureau.": "Orele de mai jos sunt cele corectate de birou.", "Cette journée a été supprimée par le bureau.": "Această zi a fost ștearsă de birou.", "Supprimée par le bureau": "Ștearsă de birou", "Corrigée par le bureau": "Corectată de birou", "À vérifier": "De verificat", "De": "De la", "À": "Până la", "Fin = maintenant": "Sfârșit = acum", "Poste du dossier": "Poziția din deviz", "— Choisir le poste —": "— Alege poziția —", "Autre travail (hors poste du devis)": "Altă lucrare (în afara devizului)", "Autre travail": "Altă lucrare", "Autre (pas de chantier)": "Altul (fără șantier)", "Quel travail ?": "Ce lucrare?", "rangement dépôt, réception livraison…": "ordine în depozit, recepție livrare…", "Machines": "Utilaje", "Machines utilisées pendant cette tranche": "Utilaje folosite în acest interval", "Aucune machine dans les paramètres.": "Niciun utilaj în setări.", "Pourquoi cette modification ?": "De ce această modificare?", "erreur d'heure, mauvais poste…": "oră greșită, poziție greșită…", "Enregistrer": "Salvează", "Annuler": "Anulează", "Fermer": "Închide", "Indiquez l'heure de début et de fin": "Indică ora de început și de sfârșit", "La fin doit être après le début": "Sfârșitul trebuie să fie după început", "La fin ne peut pas être dans le futur": "Sfârșitul nu poate fi în viitor", "Choisissez le chantier": "Alege șantierul", "Choisissez le poste sur lequel vous avez travaillé": "Alege poziția la care ai lucrat", "Décrivez le travail": "Descrie lucrarea", "poste non précisé": "poziție nespecificată", "Mes deux semaines": "Cele două săptămâni ale mele", "Temps prévu :": "Timp planificat:", "Matériaux": "Materiale", "itinéraire": "traseu", "Pas planifié pour vous": "Nu ești planificat aici", "Aucun chantier": "Niciun șantier", "Aucun chantier.": "Niciun șantier.", "Aucun chantier planifié pour vous.": "Niciun șantier planificat pentru tine.", "Plans": "Planuri", "Fiches techniques": "Fișe tehnice", "Détails techniques": "Detalii tehnice", "Photos": "Fotografii", "Photos chantier": "Fotografii șantier", "Photos du chantier": "Fotografiile șantierului", "📷 Prendre une photo": "📷 Fă o fotografie", "🖼 Depuis la galerie": "🖼 Din galerie", "ouvrir": "deschide", "Aucun document.": "Niciun document.", "Dossier introuvable.": "Dosar negăsit.", "Dossier photos introuvable.": "Dosarul de fotografii nu a fost găsit.", "Chargement des documents…": "Se încarcă documentele…", "Les documents s'affichent quand le téléphone a du réseau.": "Documentele apar când telefonul are semnal.", "Les photos du chantier s'affichent ici.": "Fotografiile șantierului apar aici.", "Pas encore de photo.": "Încă nicio fotografie.", "Hors ligne.": "Fără conexiune.", "Impossible d'ouvrir le document": "Documentul nu poate fi deschis", "Original (pleine taille)": "Original (mărime completă)", "Original indisponible": "Original indisponibil", "Poser une question au bureau": "Pune o întrebare biroului", "Question": "Întrebare", "Votre question…": "Întrebarea ta…", "Envoyer la question": "Trimite întrebarea", "Écrivez votre question": "Scrie întrebarea", "Question envoyée au bureau": "Întrebare trimisă biroului", "Mes questions": "Întrebările mele", "en attente de réponse": "în așteptarea răspunsului", "Réponse": "Răspuns", "Retirer": "Elimină", "Mode démonstration.": "Mod demonstrativ.", "Mode démonstration : rien n'est envoyé.": "Mod demonstrativ: nu se trimite nimic.", "Mode démonstration : la question n'est pas envoyée.": "Mod demonstrativ: întrebarea nu este trimisă.", "Démo : les photos ne sont pas envoyées": "Demo: fotografiile nu sunt trimise", "Démo : question non envoyée": "Demo: întrebarea nu este trimisă", "démonstration": "demonstrație", "hors ligne": "fără conexiune", "✓ à jour": "✓ actualizat", "Bienvenue": "Bine ai venit", "Connectez-vous avec votre compte Dropbox de la société. C'est à faire une seule fois sur ce téléphone.": "Conectează-te cu contul Dropbox al firmei. Se face o singură dată pe acest telefon.", "Se connecter avec Dropbox": "Conectare cu Dropbox", "Se déconnecter": "Deconectare", "Ajoutez ensuite l'application sur l'écran d'accueil : iPhone : bouton Partager › « Sur l'écran d'accueil » ; Android : menu ⋮ › « Ajouter à l'écran d'accueil ».": "Apoi adaugă aplicația pe ecranul principal: iPhone: butonul Partajare › „Adaugă pe ecranul principal”; Android: meniul ⋮ › „Adaugă pe ecranul de pornire”.", "Compte non reconnu": "Cont nerecunoscut", "Le compte Dropbox": "Contul Dropbox", "n'est pas encore inscrit comme ouvrier dans la plateforme.": "nu este încă înregistrat ca muncitor în platformă.", "Demandez au bureau de l'ajouter (Paramètres › Ouvriers), puis rouvrez l'application.": "Cere biroului să-l adauge (Setări › Muncitori), apoi redeschide aplicația.", "Problème de connexion": "Problemă de conexiune", "Erreur d'affichage": "Eroare de afișare", "Mise à jour de l'application…": "Actualizarea aplicației…", "Camionnette 1": "Dubiță 1", "Camion 6x4": "Camion 6x4", "Dumper 3 t": "Dumper 3 t", "Nacelle 12 m": "Nacelă 12 m", "Grue remorque": "Macara pe remorcă", "Qui êtes-vous ?": "Cine ești?", "Choisissez votre nom, puis tapez votre code personnel. C'est à faire une seule fois sur ce téléphone.": "Alege-ți numele, apoi introdu codul personal. Se face o singură dată pe acest telefon.", "Votre nom": "Numele tău", "— Choisir —": "— Alege —", "Votre code (4 chiffres)": "Codul tău (4 cifre)", "Valider": "Confirmă", "Choisissez votre nom": "Alege-ți numele", "Code incorrect": "Cod incorect", "Changer d'ouvrier": "Schimbă muncitorul", "Changer d'ouvrier sur ce téléphone ?": "Schimbi muncitorul pe acest telefon?", "Journée validée par le bureau": "Zi validată de birou", "Vous ne pouvez plus la modifier. Si une erreur doit être corrigée, demandez une modification au bureau.": "Nu o mai poți modifica. Dacă trebuie corectată o greșeală, cere biroului o modificare.", "Demander une modification": "Cere o modificare", "Expliquez ce qu'il faut modifier et pourquoi": "Explică ce trebuie modificat și de ce", "Envoyer la demande": "Trimite cererea", "Demande envoyée au bureau : en attente de réponse.": "Cerere trimisă biroului: se așteaptă răspunsul.", "Votre demande a été refusée.": "Cererea ta a fost refuzată.", "Réponse du bureau :": "Răspunsul biroului:", "Votre demande a été acceptée : vous pouvez modifier la journée. Elle sera de nouveau validée par le bureau.": "Cererea ta a fost acceptată: poți modifica ziua. Ea va fi validată din nou de birou.", "Demande de modification envoyée": "Cerere de modificare trimisă", "Écrivez ce qu'il faut modifier.": "Scrie ce trebuie modificat.", "Cette journée est validée par le bureau : demandez une modification.": "Această zi este validată de birou: cere o modificare.", "Envoyer une nouvelle demande": "Trimite o nouă cerere", "Mes heures prévues": "Orele mele planificate", "Mon planning": "Planificarea mea", "Journée": "Toată ziua", "Matin": "Dimineața", "Après-midi": "După-amiaza"}, "it": {"Pointage": "Timbratura", "Planning": "Pianificazione", "Feuille de route": "Foglio di marcia", "Chantier": "Cantiere", "Questions": "Domande", "Langue": "Lingua", "Ma journée": "La mia giornata", "Aujourd'hui": "Oggi", "Jour précédent": "Giorno precedente", "Jour suivant": "Giorno successivo", "Prévu": "Previsto", "Prévu aujourd'hui": "Previsto oggi", "Rien de prévu.": "Niente di previsto.", "Type de journée": "Tipo di giornata", "Travail": "Lavoro", "Congé": "Ferie", "Maladie": "Malattia", "Jour férié": "Giorno festivo", "Intempérie": "Maltempo", "Petit chômage": "Permesso per motivi familiari", "Formation": "Formazione", "Récupération": "Recupero", "Absence non justifiée": "Assenza ingiustificata", "Aucune tranche pointée.": "Nessuna fascia oraria registrata.", "＋ Ajouter une tranche": "＋ Aggiungi una fascia oraria", "Ajouter une tranche": "Aggiungi una fascia oraria", "Modifier la tranche": "Modifica la fascia oraria", "Supprimer cette tranche": "Elimina questa fascia oraria", "Supprimer cette tranche ?": "Eliminare questa fascia oraria?", "Tranche supprimée": "Fascia oraria eliminata", "Tranche modifiée": "Fascia oraria modificata", "Remarque": "Osservazione", "Remarque enregistrée": "Osservazione salvata", "Retard de livraison, problème sur chantier…": "Ritardo di consegna, problema in cantiere…", "Journée non travaillée : aucune heure à pointer.": "Giornata non lavorata: nessuna ora da registrare.", "Les heures ci-dessous sont celles corrigées par le bureau.": "Le ore qui sotto sono quelle corrette dall'ufficio.", "Cette journée a été supprimée par le bureau.": "Questa giornata è stata eliminata dall'ufficio.", "Supprimée par le bureau": "Eliminata dall'ufficio", "Corrigée par le bureau": "Corretta dall'ufficio", "À vérifier": "Da verificare", "De": "Dalle", "À": "Alle", "Fin = maintenant": "Fine = adesso", "Poste du dossier": "Voce del preventivo", "— Choisir le poste —": "— Scegli la voce —", "Autre travail (hors poste du devis)": "Altro lavoro (fuori preventivo)", "Autre travail": "Altro lavoro", "Autre (pas de chantier)": "Altro (nessun cantiere)", "Quel travail ?": "Quale lavoro?", "rangement dépôt, réception livraison…": "riordino magazzino, ricezione consegna…", "Machines": "Macchine", "Machines utilisées pendant cette tranche": "Macchine utilizzate in questa fascia oraria", "Aucune machine dans les paramètres.": "Nessuna macchina nelle impostazioni.", "Pourquoi cette modification ?": "Perché questa modifica?", "erreur d'heure, mauvais poste…": "orario sbagliato, voce sbagliata…", "Enregistrer": "Salva", "Annuler": "Annulla", "Fermer": "Chiudi", "Indiquez l'heure de début et de fin": "Indica l'ora di inizio e di fine", "La fin doit être après le début": "La fine deve essere dopo l'inizio", "La fin ne peut pas être dans le futur": "La fine non può essere nel futuro", "Choisissez le chantier": "Scegli il cantiere", "Choisissez le poste sur lequel vous avez travaillé": "Scegli la voce su cui hai lavorato", "Décrivez le travail": "Descrivi il lavoro", "poste non précisé": "voce non specificata", "Mes deux semaines": "Le mie due settimane", "Temps prévu :": "Tempo previsto:", "Matériaux": "Materiali", "itinéraire": "percorso", "Pas planifié pour vous": "Non sei pianificato qui", "Aucun chantier": "Nessun cantiere", "Aucun chantier.": "Nessun cantiere.", "Aucun chantier planifié pour vous.": "Nessun cantiere pianificato per te.", "Plans": "Disegni", "Fiches techniques": "Schede tecniche", "Détails techniques": "Dettagli tecnici", "Photos": "Foto", "Photos chantier": "Foto cantiere", "Photos du chantier": "Foto del cantiere", "📷 Prendre une photo": "📷 Scatta una foto", "🖼 Depuis la galerie": "🖼 Dalla galleria", "ouvrir": "apri", "Aucun document.": "Nessun documento.", "Dossier introuvable.": "Cartella non trovata.", "Dossier photos introuvable.": "Cartella foto non trovata.", "Chargement des documents…": "Caricamento dei documenti…", "Les documents s'affichent quand le téléphone a du réseau.": "I documenti compaiono quando il telefono ha campo.", "Les photos du chantier s'affichent ici.": "Le foto del cantiere compaiono qui.", "Pas encore de photo.": "Ancora nessuna foto.", "Hors ligne.": "Non in linea.", "Impossible d'ouvrir le document": "Impossibile aprire il documento", "Original (pleine taille)": "Originale (dimensione piena)", "Original indisponible": "Originale non disponibile", "Poser une question au bureau": "Fai una domanda all'ufficio", "Question": "Domanda", "Votre question…": "La tua domanda…", "Envoyer la question": "Invia la domanda", "Écrivez votre question": "Scrivi la tua domanda", "Question envoyée au bureau": "Domanda inviata all'ufficio", "Mes questions": "Le mie domande", "en attente de réponse": "in attesa di risposta", "Réponse": "Risposta", "Retirer": "Rimuovi", "Mode démonstration.": "Modalità dimostrativa.", "Mode démonstration : rien n'est envoyé.": "Modalità dimostrativa: non viene inviato nulla.", "Mode démonstration : la question n'est pas envoyée.": "Modalità dimostrativa: la domanda non viene inviata.", "Démo : les photos ne sont pas envoyées": "Demo: le foto non vengono inviate", "Démo : question non envoyée": "Demo: domanda non inviata", "démonstration": "dimostrazione", "hors ligne": "non in linea", "✓ à jour": "✓ aggiornato", "Bienvenue": "Benvenuto", "Connectez-vous avec votre compte Dropbox de la société. C'est à faire une seule fois sur ce téléphone.": "Accedi con il tuo account Dropbox dell'azienda. Si fa una sola volta su questo telefono.", "Se connecter avec Dropbox": "Accedi con Dropbox", "Se déconnecter": "Esci", "Ajoutez ensuite l'application sur l'écran d'accueil : iPhone : bouton Partager › « Sur l'écran d'accueil » ; Android : menu ⋮ › « Ajouter à l'écran d'accueil ».": "Poi aggiungi l'app alla schermata Home: iPhone: pulsante Condividi › «Aggiungi alla schermata Home»; Android: menu ⋮ › «Aggiungi a schermata Home».", "Compte non reconnu": "Account non riconosciuto", "Le compte Dropbox": "L'account Dropbox", "n'est pas encore inscrit comme ouvrier dans la plateforme.": "non è ancora registrato come operaio nella piattaforma.", "Demandez au bureau de l'ajouter (Paramètres › Ouvriers), puis rouvrez l'application.": "Chiedi all'ufficio di aggiungerlo (Impostazioni › Operai), poi riapri l'app.", "Problème de connexion": "Problema di connessione", "Erreur d'affichage": "Errore di visualizzazione", "Mise à jour de l'application…": "Aggiornamento dell'app…", "Camionnette 1": "Furgone 1", "Camion 6x4": "Camion 6x4", "Dumper 3 t": "Dumper 3 t", "Nacelle 12 m": "Piattaforma aerea 12 m", "Grue remorque": "Gru su rimorchio", "Qui êtes-vous ?": "Chi sei?", "Choisissez votre nom, puis tapez votre code personnel. C'est à faire une seule fois sur ce téléphone.": "Scegli il tuo nome, poi digita il tuo codice personale. Si fa una sola volta su questo telefono.", "Votre nom": "Il tuo nome", "— Choisir —": "— Scegli —", "Votre code (4 chiffres)": "Il tuo codice (4 cifre)", "Valider": "Conferma", "Choisissez votre nom": "Scegli il tuo nome", "Code incorrect": "Codice errato", "Changer d'ouvrier": "Cambia operaio", "Changer d'ouvrier sur ce téléphone ?": "Cambiare operaio su questo telefono?", "Journée validée par le bureau": "Giornata convalidata dall'ufficio", "Vous ne pouvez plus la modifier. Si une erreur doit être corrigée, demandez une modification au bureau.": "Non puoi più modificarla. Se c'è un errore da correggere, chiedi una modifica all'ufficio.", "Demander une modification": "Chiedi una modifica", "Expliquez ce qu'il faut modifier et pourquoi": "Spiega cosa va modificato e perché", "Envoyer la demande": "Invia la richiesta", "Demande envoyée au bureau : en attente de réponse.": "Richiesta inviata all'ufficio: in attesa di risposta.", "Votre demande a été refusée.": "La tua richiesta è stata rifiutata.", "Réponse du bureau :": "Risposta dell'ufficio:", "Votre demande a été acceptée : vous pouvez modifier la journée. Elle sera de nouveau validée par le bureau.": "La tua richiesta è stata accettata: puoi modificare la giornata. Sarà di nuovo convalidata dall'ufficio.", "Demande de modification envoyée": "Richiesta di modifica inviata", "Écrivez ce qu'il faut modifier.": "Scrivi cosa va modificato.", "Cette journée est validée par le bureau : demandez une modification.": "Questa giornata è convalidata dall'ufficio: chiedi una modifica.", "Envoyer une nouvelle demande": "Invia una nuova richiesta", "Mes heures prévues": "Le mie ore pianificate", "Mon planning": "La mia pianificazione", "Journée": "Giornata", "Matin": "Mattina", "Après-midi": "Pomeriggio"}};
+const MOTIFS=[
+ [/^(Pointage|Planning|Feuille de route|Chantier|Questions) · (.+)$/,{ro:(m,a,b)=>DICO.ro[a]+" · "+b,it:(m,a,b)=>DICO.it[a]+" · "+b}],
+ [/^Total (.+)$/,{ro:(m,a)=>"Total "+a,it:(m,a)=>"Totale "+a}],
+ [/^− (\d+) min de midi$/,{ro:(m,a)=>`− ${a} min pauză de prânz`,it:(m,a)=>`− ${a} min pausa pranzo`}],
+ [/^Mes chantiers planifiés \((\d+)\)$/,{ro:(m,a)=>`Șantierele mele planificate (${a})`,it:(m,a)=>`I miei cantieri pianificati (${a})`}],
+ [/^Tous les chantiers \((\d+)\)$/,{ro:(m,a)=>`Toate șantierele (${a})`,it:(m,a)=>`Tutti i cantieri (${a})`}],
+ [/^à (\d+) ouvriers$/,{ro:(m,a)=>`cu ${a} muncitori`,it:(m,a)=>`con ${a} operai`}],
+ [/^Il y a une interruption de (.+) entre deux tranches : les (\d+) min de midi sont déjà déduites automatiquement, ne laissez pas de trou pour le dîner\.$/,{ro:(m,a,b)=>`Există o pauză de ${a} între două intervale: cele ${b} min de prânz sunt deja scăzute automat, nu lăsa gol pentru masa de prânz.`,it:(m,a,b)=>`C'è un'interruzione di ${a} tra due fasce orarie: i ${b} min di pausa pranzo sono già detratti automaticamente, non lasciare buchi per il pranzo.`}],
+ [/^Passer la journée en « (.+) » \? Les tranches pointées seront retirées\.$/,{ro:(m,a)=>`Treci ziua pe „${tr(a)}”? Intervalele pontate vor fi șterse.`,it:(m,a)=>`Impostare la giornata su «${tr(a)}»? Le fasce orarie registrate saranno eliminate.`}],
+ [/^Chevauche la tranche (.+)$/,{ro:(m,a)=>`Se suprapune cu intervalul ${a}`,it:(m,a)=>`Si sovrappone alla fascia oraria ${a}`}],
+ [/^Tranche (.+) enregistrée$/,{ro:(m,a)=>`Interval ${a} salvat`,it:(m,a)=>`Fascia oraria ${a} salvata`}],
+ [/^(\d+) photo\(s\) en cours d'envoi$/,{ro:(m,a)=>`${a} fotografii în curs de trimitere`,it:(m,a)=>`${a} foto in fase di invio`}],
+ [/^📷 (\d+) photo\(s\) jointe\(s\)$/,{ro:(m,a)=>`📷 ${a} fotografii atașate`,it:(m,a)=>`📷 ${a} foto allegate`}],
+ [/^Corrigée par le bureau \((.+)\)$/,{ro:(m,a)=>`Corectată de birou (${a})`,it:(m,a)=>`Corretta dall'ufficio (${a})`}],
+ [/^Supprimée par le bureau \((.+)\)$/,{ro:(m,a)=>`Ștearsă de birou (${a})`,it:(m,a)=>`Eliminata dall'ufficio (${a})`}],
+ [/^hors ligne · (\d+) à envoyer$/,{ro:(m,a)=>`fără conexiune · ${a} de trimis`,it:(m,a)=>`non in linea · ${a} da inviare`}],
+ [/^(\d+) à envoyer…$/,{ro:(m,a)=>`${a} de trimis…`,it:(m,a)=>`${a} da inviare…`}],
+ [/^Réponse de (.+)$/,{ro:(m,a)=>`Răspuns de la ${a}`,it:(m,a)=>`Risposta di ${a}`}],
+ [/^· (.+)$/,{ro:(m,a)=>"· "+tr(a),it:(m,a)=>"· "+tr(a)}]
+];
+/* 1.9.7 : feuille de route détaillée */
+Object.assign(DICO.ro,{"Quantité du poste :":"Cantitatea lucrării :","· ce jour ≈":"· azi ≈","Déjà fait :":"Deja făcut :","Consigne":"Instrucțiune","Consigne :":"Instrucțiune :","Consigne du jour":"Instrucțiunea zilei","Plans et fiches":"Planuri și fișe","Description du poste":"Descrierea lucrării","Aussi sur le chantier ce jour":"Tot pe șantier azi","ce jour":"azi","À prévoir / à charger":"De pregătit / de încărcat","📦 Matériaux":"📦 Materiale","🚜 Machines et outils":"🚜 Utilaje și scule","déjà pris":"deja luat","Pris :":"Luat :","(reste sur":"(rămas din","(cochez ce qui est chargé)":"(bifați ce este încărcat)","Dépôt":"Depozit","Fournisseur":"Furnizor","Livraison chantier":"Livrare pe șantier","Location":"Închiriere","Déjà sur chantier":"Deja pe șantier","Commandé":"Comandat","Livré":"Livrat","Au dépôt":"La depozit","Avant :":"Înainte :","Ensuite :":"Apoi :","Matériaux":"Materiale","Machines":"Utilaje"});
+Object.assign(DICO.it,{"Quantité du poste :":"Quantità della voce :","· ce jour ≈":"· oggi ≈","Déjà fait :":"Già fatto :","Consigne":"Istruzione","Consigne :":"Istruzione :","Consigne du jour":"Istruzione del giorno","Plans et fiches":"Piani e schede","Description du poste":"Descrizione della voce","Aussi sur le chantier ce jour":"Anche in cantiere oggi","ce jour":"oggi","À prévoir / à charger":"Da preparare / da caricare","📦 Matériaux":"📦 Materiali","🚜 Machines et outils":"🚜 Macchine e attrezzi","déjà pris":"già preso","Pris :":"Preso :","(reste sur":"(resta su","(cochez ce qui est chargé)":"(spuntate ciò che è caricato)","Dépôt":"Deposito","Fournisseur":"Fornitore","Livraison chantier":"Consegna in cantiere","Location":"Noleggio","Déjà sur chantier":"Già in cantiere","Commandé":"Ordinato","Livré":"Consegnato","Au dépôt":"In deposito","Avant :":"Prima :","Ensuite :":"Poi :","Matériaux":"Materiali","Machines":"Macchine"});
+MOTIFS.unshift([/^\(reste sur (.+)\)$/,{ro:(m,a)=>`(rămas din ${a})`,it:(m,a)=>`(resta su ${a})`}],[/^: ≈ (.+) ce jour$/,{ro:(m,a)=>`: ≈ ${a} azi`,it:(m,a)=>`: ≈ ${a} oggi`}],[/^jour (\d+)\/(\d+)$/,{ro:(m,a,b)=>`ziua ${a}/${b}`,it:(m,a,b)=>`giorno ${a}/${b}`}],[/^· reste ≈ (.+)$/,{ro:(m,a)=>`· rămas ≈ ${a}`,it:(m,a)=>`· resta ≈ ${a}`}],[/^Avant : (.+)$/,{ro:(m,a)=>`Înainte : ${a}`,it:(m,a)=>`Prima : ${a}`}],[/^Ensuite : (.+)$/,{ro:(m,a)=>`Apoi : ${a}`,it:(m,a)=>`Poi : ${a}`}],[/^👷 Équipe : (.+)$/,{ro:(m,a)=>`👷 Echipa : ${a}`,it:(m,a)=>`👷 Squadra : ${a}`}],[/^\(total (.+)\)$/,{ro:(m,a)=>`(total ${a})`,it:(m,a)=>`(totale ${a})`}]);
+/* 1.10.0 */
+Object.assign(DICO.ro,{"Mes heures": "Orele mele", "Le bureau a répondu": "Biroul a răspuns", "Voir": "Vezi", "＋ Autre jour / absence": "＋ Altă zi / absență", "Jours précédents": "Zilele anterioare", "⏱ Pointer": "⏱ Pontează", "📁 Chantier": "📁 Șantier", "❓ Question": "❓ Întrebare", "Je ne travaille pas ce jour": "Nu lucrez în această zi", "Pas de chantier prévu.": "Niciun șantier planificat.", "⏱ Pointer un chantier": "⏱ Pontează un șantier", "Annuler l'absence": "Anulează absența", "Je ne travaille pas": "Nu lucrez", "Raison": "Motiv", "Précision (facultatif)": "Detalii (opțional)", "Absence enregistrée": "Absență înregistrată", "Autre jour": "Altă zi", "Date": "Data", "⏱ Pointer un chantier ce jour": "⏱ Pontează un șantier în această zi", "Je ne travaillais pas ce jour": "Nu am lucrat în această zi", "Semaine": "Săptămână", "Mois": "Lună", "Aujourd'hui": "Azi", "Ouvrir la feuille de route": "Deschide foaia de parcurs", "Rien de prévu.": "Nimic planificat.", "Nouvelle réponse": "Răspuns nou", "✓ C'est en ordre : archiver": "✓ E în regulă: arhivează", "Questions archivées": "Întrebări arhivate", "Question archivée": "Întrebare arhivată", "Annulez d'abord l'absence de ce jour.": "Anulați mai întâi absența din această zi.", "Choisissez une date passée ou aujourd'hui": "Alegeți o dată trecută sau azi", "Réponse": "Răspuns", "itinéraire": "traseu"});
+Object.assign(DICO.it,{"Mes heures": "Le mie ore", "Le bureau a répondu": "L'ufficio ha risposto", "Voir": "Vedi", "＋ Autre jour / absence": "＋ Altro giorno / assenza", "Jours précédents": "Giorni precedenti", "⏱ Pointer": "⏱ Timbra", "📁 Chantier": "📁 Cantiere", "❓ Question": "❓ Domanda", "Je ne travaille pas ce jour": "Non lavoro questo giorno", "Pas de chantier prévu.": "Nessun cantiere previsto.", "⏱ Pointer un chantier": "⏱ Timbra un cantiere", "Annuler l'absence": "Annulla l'assenza", "Je ne travaille pas": "Non lavoro", "Raison": "Motivo", "Précision (facultatif)": "Dettagli (facoltativo)", "Absence enregistrée": "Assenza registrata", "Autre jour": "Altro giorno", "Date": "Data", "⏱ Pointer un chantier ce jour": "⏱ Timbra un cantiere questo giorno", "Je ne travaillais pas ce jour": "Non lavoravo questo giorno", "Semaine": "Settimana", "Mois": "Mese", "Aujourd'hui": "Oggi", "Ouvrir la feuille de route": "Apri il foglio di marcia", "Rien de prévu.": "Niente di previsto.", "Nouvelle réponse": "Nuova risposta", "✓ C'est en ordre : archiver": "✓ È a posto: archivia", "Questions archivées": "Domande archiviate", "Question archivée": "Domanda archiviata", "Annulez d'abord l'absence de ce jour.": "Annullate prima l'assenza di questo giorno.", "Choisissez une date passée ou aujourd'hui": "Scegliete una data passata o oggi", "Réponse": "Risposta", "itinéraire": "percorso"});
+MOTIFS.unshift([/^👷 Avec : (.+)$/,{ro:(m,a)=>`👷 Cu : ${a}`,it:(m,a)=>`👷 Con : ${a}`}],[/^dont − (\d+) min de midi$/,{ro:(m,a)=>`din care − ${a} min pauză de prânz`,it:(m,a)=>`di cui − ${a} min pausa pranzo`}],[/^Les (\d+) tranche\(s\) pointée\(s\) ce jour seront retirées\.$/,{ro:(m,a)=>`Cele ${a} intervale pontate în această zi vor fi șterse.`,it:(m,a)=>`Le ${a} fasce timbrate in questo giorno saranno rimosse.`}],[/^(\d+) questions?$/,{ro:(m,a)=>`${a} întrebări`,it:(m,a)=>`${a} domande`}]);
+/* 1.10.2 : « dossier » dans le pointage */
+Object.assign(DICO.ro,{"Dossier": "Dosar", "Choisissez le dossier": "Alegeți dosarul", "Mes dossiers planifiés": "Dosarele mele planificate", "Tous les autres dossiers": "Toate celelalte dosare", "Autre (pas de dossier)": "Altul (fără dosar)", "⏱ Pointer un dossier ce jour": "⏱ Pontează un dosar în această zi", "⏱ Pointer un dossier": "⏱ Pontează un dosar"});
+Object.assign(DICO.it,{"Dossier": "Commessa", "Choisissez le dossier": "Scegliete la commessa", "Mes dossiers planifiés": "Le mie commesse pianificate", "Tous les autres dossiers": "Tutte le altre commesse", "Autre (pas de dossier)": "Altro (nessuna commessa)", "⏱ Pointer un dossier ce jour": "⏱ Timbra una commessa questo giorno", "⏱ Pointer un dossier": "⏱ Timbra una commessa"});
+Object.assign(DICO.ro,{"📁 Dossier": "📁 Dosar", "Aucun dossier": "Niciun dosar"});
+Object.assign(DICO.it,{"📁 Dossier": "📁 Commessa", "Aucun dossier": "Nessuna commessa"});
+function dicoPlateforme(l){ let a={},b={}; try{ const t=(S.plan&&S.plan.trad)||{}; a=(t[l]&&typeof t[l]==="object")?t[l]:(S.plan.langue===l&&!t.ro&&!t.it?t:{}); b=(S.cfg&&S.cfg.trad&&S.cfg.trad[l])||{} }catch(e){} return {...b,...a} }
+/* nom de fichier traduit pour l'affichage (le fichier garde son nom ; l'original reste lisible en petit) */
+function nomFichierHTML(n){ const m=String(n).match(/^(.*?)(\.[a-z0-9]{1,5})?$/i), base=m[1], ext=m[2]||"", l=langue(); if(l==="fr") return esc(n);
+  const t=(DICO[l]||{})[base]||dicoPlateforme(l)[base]; return t&&t!==base?`<span data-notr>${esc(t+ext)}<br><span class="mut pt">${esc(n)}</span></span>`:`<span data-notr>${esc(n)}</span>` }
+let TRC=null; function trCles(l){ const D=dicoPlateforme(l), k=Object.keys(D).filter(x=>x.length>=8).sort((a,b)=>b.length-a.length); return TRC={l,D,k,sig:k.length+"|"+Object.keys(D).length} }
+function tr(s){ const l=langue(); if(l==="fr"||!s) return s; const t=String(s), c=t.trim(); if(!c) return s; const pre=t.slice(0,t.indexOf(c)), suf=t.slice(t.indexOf(c)+c.length);
+  const U=(DICO[l]||{})[c]; if(U!=null) return pre+U+suf;
+  for(const [re,f] of MOTIFS){ const m=c.match(re); if(m){ const r=f[l]; if(r) return pre+r(...m)+suf } }
+  const P=TRC&&TRC.l===l?TRC:trCles(l); if(P.D[c]!=null) return pre+P.D[c]+suf;
+  let x=c; for(const k of P.k) if(x.includes(k)) x=x.split(k).join(P.D[k]); return pre+x+suf }
+const TRV=new WeakMap();
+function traduireNoeud(n){ if(langue()==="fr") return; if(n.nodeType===3){ if(TRV.get(n)===n.nodeValue) return; const p=n.parentNode; if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||p.closest&&p.closest("[data-notr]")) return; const v=tr(n.nodeValue); if(v!==n.nodeValue) n.nodeValue=v; TRV.set(n,n.nodeValue); return }
+  if(n.nodeType!==1||n.closest&&n.closest("[data-notr]")) return; for(const a of ["placeholder","title","aria-label"]) if(n.hasAttribute&&n.hasAttribute(a)){ const v=n.getAttribute(a), w=tr(v); if(w!==v) n.setAttribute(a,w) }
+  if(n.nodeName==="INPUT"&&/^(button|submit)$/.test(n.type)){ const w=tr(n.value); if(w!==n.value) n.value=w }
+  const it=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT); let x; while((x=it.nextNode())) traduireNoeud(x) }
+new MutationObserver(M=>{ if(langue()==="fr") return; for(const m of M){ if(m.type==="childList") m.addedNodes.forEach(traduireNoeud); else if(m.type==="characterData") traduireNoeud(m.target) } }).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+function choisirLangue(l){ LS.set("lang",l); TRC=null; document.documentElement.lang=l; if(S.moi||DEMO) rendre(); else traduireNoeud(document.body); majLangue() }
+function majLangue(){ const b=$("#lang"); if(b) b.innerHTML=Object.entries(LANGUES).map(([k,v])=>`<option value="${k}" ${k===langue()?"selected":""}>${v}</option>`).join("") }
+function toast(t,ms=3200){ const e=document.createElement("div"); e.className="toast"; e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),ms) }
+
+/* ---------------- Dropbox (connexion PKCE, espace d'équipe) ---------------- */
+const DBX={tok:LS.get("tok",null),root:LS.get("root",null),moi:LS.get("moi",null)};
+const enteteSur=o=>JSON.stringify(o).replace(/[\u007f-￿]/g,c=>"\\u"+("000"+c.charCodeAt(0).toString(16)).slice(-4));   /* en-tête HTTP : ASCII seulement */
+const redir=()=>location.origin+location.pathname;
+async function sha256b64(s){ const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)); return btoa(String.fromCharCode(...new Uint8Array(h))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"") }
+async function connecter(){ const v=[...crypto.getRandomValues(new Uint8Array(48))].map(b=>"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~"[b%66]).join(""); LS.set("pkce",v);
+  location.href=`https://www.dropbox.com/oauth2/authorize?client_id=${encodeURIComponent(APP.cle)}&response_type=code&token_access_type=offline&code_challenge_method=S256&code_challenge=${await sha256b64(v)}&redirect_uri=${encodeURIComponent(redir())}` }
+async function retourConnexion(){ const p=new URLSearchParams(location.search), code=p.get("code"); if(!code) return false;
+  const r=await fetch("https://api.dropboxapi.com/oauth2/token",{method:"POST",body:new URLSearchParams({code,grant_type:"authorization_code",client_id:APP.cle,redirect_uri:redir(),code_verifier:LS.get("pkce","")})});
+  history.replaceState(null,"",redir()); if(!r.ok) throw new Error("Connexion Dropbox refusée"); const j=await r.json();
+  DBX.tok={a:j.access_token,r:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000}; LS.set("tok",DBX.tok); return true }
+async function jeton(){ if(!DBX.tok) throw new Error("non connecté"); if(Date.now()<DBX.tok.exp) return DBX.tok.a;
+  const r=await fetch("https://api.dropboxapi.com/oauth2/token",{method:"POST",body:new URLSearchParams({grant_type:"refresh_token",refresh_token:DBX.tok.r,client_id:APP.cle})});
+  if(!r.ok){ if(r.status===400||r.status===401){ DBX.tok=null; LS.set("tok",null) } throw new Error("Connexion Dropbox expirée") }
+  const j=await r.json(); DBX.tok={...DBX.tok,a:j.access_token,exp:Date.now()+(j.expires_in-60)*1000}; LS.set("tok",DBX.tok); return DBX.tok.a }
+/* Un seul dossier partagé avec les ouvriers. Selon le compte Dropbox, il se trouve à un endroit différent :
+   l'application écrit toujours le même chemin et le traduit ici vers le vrai. */
+const RACINES=[["/Gaston Miesse/Dossiers chantiers IH pour ouvriers","Dossiers chantiers IH pour ouvriers","ih"]];
+let CHEMINS=LS.get("chemins",null);
+function reel(p){ if(typeof p!=="string"||!CHEMINS) return p; const lp=p.toLowerCase(); for(const [c,,k] of RACINES){ if(lp===c.toLowerCase()||lp.startsWith(c.toLowerCase()+"/")){ const b=CHEMINS[k]; if(b&&b!==c) return b+p.slice(c.length) } } return p }
+function reelArg(a){ if(!a||typeof a!=="object") return a; const o=Array.isArray(a)?a.map(reelArg):{...a}; if(!Array.isArray(a)) for(const k of Object.keys(o)){ if(k==="path"&&typeof o[k]==="string") o[k]=reel(o[k]); else if(typeof o[k]==="object") o[k]=reelArg(o[k]) } return o }
+async function resoudreChemins(){ const C={}, ok=async p=>{ try{ await apiBrut("files/get_metadata",{path:p+"/_App chantier"}); return true }catch(e){ return false } };
+  for(const [c,nom,k] of RACINES){ for(const p of [c,"/"+nom]) if(!C[k]&&await ok(p)) C[k]=p; if(C[k]) continue;
+    try{ let r=await apiBrut("sharing/list_folders",{limit:300}), E=r.entries||[]; while(r.cursor){ r=await apiBrut("sharing/list_folders/continue",{cursor:r.cursor}); E=E.concat(r.entries||[]) }
+      for(const f of E.filter(x=>String(x.name).toLowerCase()===nom.toLowerCase())) for(const p of ["ns:"+f.shared_folder_id,f.path_lower]) if(p&&!C[k]&&await ok(p)) C[k]=p }catch(e){} }
+  CHEMINS=C; LS.set("chemins",C); return C }
+async function api(route,arg,o){ return apiBrut(route,reelArg(arg),o) }
+async function apiBrut(route,arg,{contenu=false,rpcContenu=false,corps=null,brut=false}={}){ const h={Authorization:"Bearer "+await jeton()}; if(DBX.root) h["Dropbox-API-Path-Root"]=enteteSur({".tag":"root",root:DBX.root});
+  let url, body;
+  if(contenu){ url="https://content.dropboxapi.com/2/"+route; h["Dropbox-API-Arg"]=enteteSur(arg||{}); if(corps!=null){ h["Content-Type"]="application/octet-stream"; body=corps } }
+  else { url=(rpcContenu?"https://content.dropboxapi.com/2/":"https://api.dropboxapi.com/2/")+route; if(arg!==undefined){ h["Content-Type"]="application/json"; body=JSON.stringify(arg) } }
+  const r=await fetch(url,{method:"POST",headers:h,body}); if(!r.ok){ const t=await r.text(); const e=new Error(route+" : "+r.status+" "+t.slice(0,200)); e.status=r.status; e.txt=t; throw e }
+  if(brut) return r; const ct=r.headers.get("content-type")||""; return ct.includes("json")?r.json():r }
+async function initCompte(){ const a=await api("users/get_current_account",undefined); DBX.root=a.root_info&&a.root_info.root_namespace_id||null; DBX.moi={email:a.email,nom:a.name&&a.name.display_name}; LS.set("root",DBX.root); LS.set("moi",DBX.moi) }
+async function lireJson(chemin){ try{ const r=await api("files/download",{path:chemin},{contenu:true,brut:true}); return JSON.parse(await r.text()) }catch(e){ if(e.status===409) return null; throw e } }
+const ecrireFichier=(chemin,blob,ecraser)=>api("files/upload",{path:chemin,mode:ecraser?"overwrite":"add",autorename:!ecraser,mute:true},{contenu:true,corps:blob});
+
+/* ---------------- file d'envoi (fonctionne sans réseau) : IndexedDB ---------------- */
+const FILE={db:null};
+function fdb(){ return FILE.db||(FILE.db=new Promise((ok,ko)=>{ const r=indexedDB.open("ihc",1); r.onupgradeneeded=()=>r.result.createObjectStore("q",{keyPath:"id"}); r.onsuccess=()=>ok(r.result); r.onerror=()=>ko(r.error) })) }
+async function fq(mode,fn){ const db=await fdb(); return new Promise((ok,ko)=>{ const t=db.transaction("q",mode), s=t.objectStore("q"), r=fn(s); t.oncomplete=()=>ok(r&&r.result); t.onerror=()=>ko(t.error) }) }
+const enFile=(it)=>fq("readwrite",s=>s.put(it));
+const fileTout=()=>fq("readonly",s=>s.getAll());
+const fileSuppr=id=>fq("readwrite",s=>s.delete(id));
+/* retire l'élément envoyé seulement s'il n'a pas été remplacé entre-temps (coche faite pendant l'envoi : la nouvelle version doit partir aussi) */
+const fileSupprSi=(id,le)=>fq("readwrite",s=>{ const r=s.get(id); r.onsuccess=()=>{ if(r.result&&r.result.le===le) s.delete(id) }; return null });
+let envoiEnCours=false, envoiRelance=false;
+async function envoyerFile(){ if(envoiEnCours){ envoiRelance=true; return majEtat() } if(DEMO||!navigator.onLine||!DBX.tok) return majEtat(); envoiEnCours=true; envoiRelance=false;
+  try{ const L=(await fileTout()).sort((a,b)=>a.le.localeCompare(b.le));
+    for(const it of L){ try{
+        /* question avec photos : elle part après ses photos, avec le nom réellement donné par Dropbox (deux « image.jpg » → « image (1).jpg ») */
+        if(it.qid&&!it.qi&&it.qi!==0){ if(L.some(x=>x.qid===it.qid&&x.qi!=null&&x!==it&&!x.envoye)) continue; try{ const q=JSON.parse(it.texte); if(Array.isArray(q.photos)){ q.photos=q.photos.map((p,i)=>LS.get(`qren:${it.qid}:${i}`,p)); q.photo=q.photos[0]||null; it.texte=JSON.stringify(q,null,1) } }catch(_){} }
+        const m=await ecrireFichier(it.chemin,it.blob||new Blob([it.texte],{type:it.texte!=null&&it.chemin.endsWith(".txt")?"text/plain":"application/json"}),it.ecraser); await fileSupprSi(it.id,it.le); it.envoye=true;
+        if(it.qid&&it.qi!=null&&m&&m.name){ const fin=String(it.chemin).replace(/[^/]*$/,m.name); LS.set(`qren:${it.qid}:${it.qi}`,fin); const Q=S.qs.find(x=>x.id===it.qid); if(Q&&Q.photos){ Q.photos[it.qi]=fin; LS.set("qs",S.qs) } }
+        if(it.qid&&!it.qi&&it.qi!==0) Object.keys(localStorage).filter(k=>k.startsWith(`ihc:qren:${it.qid}:`)).forEach(k=>localStorage.removeItem(k)); if(it.apercu) await apercusEnFile(it,m); else if(it.blob&&m&&m.name) setTimeout(()=>synchroApercus(String(it.chemin).replace(/\/[^/]*$/,""),[{name:m.name,path_lower:m.path_lower}]),1500) }catch(e){ if(!navigator.onLine||e.status>=500||e.status===429||!e.status) break; if(e.status===409&&/conflict/.test(e.txt||"")&&!it.ecraser){ await fileSuppr(it.id); continue } console.error(e); break } } }
+  finally{ envoiEnCours=false; majEtat(); if(envoiRelance){ envoiRelance=false; setTimeout(envoyerFile,50) } } }
+/* aperçus d'une photo (petit et grand, JPEG en texte) déposés à côté, dans « _App chantier/_apercus » : la plateforme les lit pour afficher les photos */
+async function apercusEnFile(it,m){ const canon=m&&m.name?String(it.chemin).replace(/[^/]*$/,m.name):it.chemin, rel=String(canon).replace(/^\/Gaston Miesse\/Dossiers chantiers IH pour ouvriers/i,""), base=`${APP.base}/_apercus${rel}`;
+  const L=[["mini",it.apercu.mini],["grand",it.apercu.grand]].filter(x=>x[1]); for(const [k,v] of L) await enFile({id:`a:${it.id}:${k}`,le:it.le+"~",chemin:`${base}.${k}.txt`,texte:v,ecraser:true}); if(L.length) setTimeout(envoyerFile,500) }
+async function majEtat(){ let n=0; try{ n=(await fileTout()).length }catch(e){} $("#etat").textContent=DEMO?"démonstration":!navigator.onLine?`hors ligne${n?" · "+n+" à envoyer":""}`:n?`${n} à envoyer…`:"✓ à jour" }
+addEventListener("online",envoyerFile); addEventListener("offline",majEtat); setInterval(envoyerFile,60000);
+
+/* ---------------- données ---------------- */
+const S={vue:LS.get("vue","route"),cfg:LS.get("cfg",null),plan:LS.get("plan",null),moi:null,chantier:null,docs:{},photos:{},qs:LS.get("qs",[])};
+function demoDonnees(){ const a=auj();
+  S.cfg={machines:[{id:"m1",nom:"Camionnette 1"},{id:"m2",nom:"Camion 6x4"},{id:"m3",nom:"Dumper 3 t"},{id:"m4",nom:"Nacelle 12 m"},{id:"m5",nom:"Grue remorque"}],prestations:["Travail","Congé","Maladie","Jour férié","Intempérie","Petit chômage","Formation","Récupération"],gps:true,midi:30};
+  S.moi={id:"o1",nom:"Kevin (démo)"};
+  S.plan={maj:new Date().toISOString(),chantiers:[
+    {uid:"u57",numero:"00057",nom:"Vermeulen",adresse:"Rue du Moulin 12, 4280 Hannut",kmDepot:18,postes:[{id:"p1",code:"02.1",lib:"Terrassement fosse piscine"},{id:"p2",code:"03.2",lib:"Maçonnerie bloc béton 14 local technique"},{id:"p3",code:"03.4",lib:"Coffrage et bétonnage escalier piscine"},{id:"p4",code:"05.1",lib:"Remblai et compactage"}],taches:[{id:"t1",poste:"p2",lib:"Maçonnerie local technique",deb:ajJ(a,-1),fin:ajJ(a,1),h:24,mat:[{des:"Bloc béton creux 14 cm",q:120,u:"pc"},{des:"Mortier prêt à l'emploi 25 kg",q:10,u:"sac"}],mach:["m3"]},{id:"t2",poste:"p3",lib:"Coffrage escalier piscine",deb:ajJ(a,2),fin:ajJ(a,4),h:20,mat:[{des:"Panneau coffrage 3 plis 27 mm",q:6,u:"pc"},{des:"Chevron 63x75 4 m",q:10,u:"pc"}],mach:["m2"]}]},
+    {uid:"u61",numero:"00061",nom:"Dubois",adresse:"Chaussée de Liège 40, 4300 Waremme",kmDepot:9,postes:[{id:"q1",code:"04.1",lib:"Isolation toiture PIR 120 mm"},{id:"q2",code:"04.3",lib:"Pare-vapeur et lattage"}],taches:[{id:"t3",poste:"q1",lib:"Isolation toiture PIR 120",deb:ajJ(a,3),fin:ajJ(a,6),h:30,mat:[{des:"PIR 120 mm 1200x2500",q:42,u:"pc"}],mach:["m4"]}]},
+    {uid:"u64",numero:"00064",nom:"Lambert",adresse:"Rue Haute 3, 4260 Braives",kmDepot:12,postes:[{id:"r1",code:"01.1",lib:"Démolition dalle existante"},{id:"r2",code:"02.1",lib:"Terrassement abords"}],taches:[]}],valides:[],reponses:{}};
+  S.docsDemo={u57:{"Plans":["Plan rez.pdf","Coupe AA.pdf","Façades.pdf"],"Fiches techniques":["Bloc béton 14.pdf","Membrane EPDM.pdf"],"Détails techniques":["Détail acrotère.pdf"]},u61:{"Plans":["Plan toiture.pdf"],"Fiches techniques":["PIR 120.pdf"],"Détails techniques":[]},u64:{"Plans":["Plan implantation.pdf"],"Fiches techniques":[],"Détails techniques":[]}} }
+async function charger(){ if(DEMO){ demoDonnees(); return }
+  try{ const c=await lireJson(APP.base+"/config.json"); if(c){ S.cfg=c; TRC=null; LS.set("cfg",c) } }catch(e){ console.warn(e) }
+  S.moi=quiSuisJe();
+  if(S.moi){ try{ VEIL.t=0; const {p,nom}=await lirePlan(); if(nom) VEIL.dernier=nom; if(p){ S.plan=p; TRC=null; LS.set("plan",p); appliquerCorrections() } }catch(e){ console.warn(e) } } }
+
+/* ---------------- pointage du jour ---------------- */
+const jourCle=d=>"jour:"+d;
+function jourDe(d){ const J=LS.get(jourCle(d),{date:d,tranches:[],prestation:"Travail",remarque:""}); J.tranches=(J.tranches||[]).filter(t=>t&&t.debut&&/^\d\d:\d\d$/.test(t.debut)); return J }
+const enMin=h=>{ const [a,b]=String(h||"").split(":").map(Number); return a*60+b };
+const versHM=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const maintenant5=()=>{ const n=new Date(); return versHM(Math.round((n.getHours()*60+n.getMinutes())/5)*5) };
+function minutesBrutes(J){ return J.tranches.reduce((s,t)=>s+Math.max(0,enMin(t.fin)-enMin(t.debut)),0) }
+/* 30 min de midi retirées une fois, seulement si un pointage va au-delà de 12 h 30 */
+const MIDI_APRES="12:30", aMidi=J=>(J.tranches||[]).some(t=>enMin(t.fin)>enMin(MIDI_APRES));
+function netJour(J){ const b=minutesBrutes(J), m=(S.cfg&&+S.cfg.midi)||30; return {brut:b,midi:aMidi(J)?m:0,net:Math.max(0,b-(aMidi(J)?m:0))} }
+/* journée validée par le bureau = verrouillée ; l'ouvrier peut demander une modification (le bureau l'accepte ou la refuse) */
+function valide(d){ return !!(S.plan&&Array.isArray(S.plan.valides)&&S.plan.valides.includes(d)) }
+/* planning du bureau : créneaux horaires et absences prévues */
+/* planning du bureau, sans heures : journée, matin ou après-midi */
+const prevuJour=d=>((S.plan&&S.plan.prevus||{})[d]||[]).slice().sort((a,b)=>({am:0,j:1,pm:2}[a.part]??1)-({am:0,j:1,pm:2}[b.part]??1));
+const PARTS={j:"Journée",am:"Matin",pm:"Après-midi"};
+const absencePrevue=d=>(S.plan&&S.plan.absences||{})[d]||null;
+function etatDemande(d){ const P=(S.plan&&S.plan.demandesModif||{})[d]||null, L=LS.get("dem:"+d,null); if(L&&(!P||String(L.le)>String(P.le))) return {statut:"envoyee",le:L.le}; return P }
+async function demanderModif(d,motif){ const le=new Date().toISOString(); LS.set("dem:"+d,{le,motif}); if(DEMO){ toast(tr("Demande de modification envoyée")); return }
+  await enFile({id:"d:"+d,le,chemin:`${APP.base}/${S.moi.id}/demandes/${d}.json`,texte:JSON.stringify({date:d,motif,le,ouvrier:S.moi.id,langue:langue(),app:APP.version},null,1),ecraser:true}); envoyerFile(); toast(tr("Demande de modification envoyée")) }
+/* corrections faites par le bureau (planning.json « corriges ») : elles remplacent la journée sur le téléphone, une seule fois */
+/* 1.10.1 : une journée validée par le bureau = la version validée, aussi sur le téléphone (une seule vérité) */
+function appliquerValides(){ const V=(S.plan&&S.plan.validesCont)||{}, sig=x=>JSON.stringify([(x.tranches||[]).map(t=>[t.debut,t.fin,t.chantier,t.poste]),x.prestation||"Travail"]);
+  for(const [d,c] of Object.entries(V)){ const J=LS.get(jourCle(d),null); if(J&&sig(J)===sig(c)) continue; LS.set(jourCle(d),{...(J||{}),date:d,tranches:c.tranches||[],prestation:c.prestation||"Travail",remarque:c.remarque||"",valideLe:c.le,alignePar:"bureau"}) } }
+function appliquerCorrections(){ appliquerValides(); const C=(S.plan&&S.plan.corriges)||{}; for(const [d,c] of Object.entries(C)){ if(!c||!c.bureau) continue; const J=LS.get(jourCle(d),null); if(J&&J.corrigeLe===c.bureau.le) continue;
+  LS.set(jourCle(d),{...(J||{}),date:d,tranches:c.supprime?[]:(c.tranches||[]),prestation:c.prestation||"Travail",remarque:c.supprime?"":(c.remarque||""),corrigeLe:c.bureau.le,corrigeBureau:true,supprimeBureau:!!c.supprime,corrigePar:c.bureau.par||""}) } }
+async function positionGPS(){ if(!(S.cfg&&S.cfg.gps)||!navigator.geolocation) return null;
+  return new Promise(ok=>navigator.geolocation.getCurrentPosition(p=>ok({lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5),prec:Math.round(p.coords.accuracy),t:new Date().toISOString()}),()=>ok(null),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})) }
+async function sauverJour(J){ if(valide(J.date)){ toast(tr("Cette journée est validée par le bureau : demandez une modification.")); return } if(J.corrigeBureau){ J.corrigeBureau=false; J.supprimeBureau=false; J.modifApresCorrection=true } J.maj=new Date().toISOString(); J.ouvrier=S.moi&&S.moi.id; J.app=APP.version; J.tranches.sort((a,b)=>a.debut.localeCompare(b.debut)); LS.set(jourCle(J.date),J);
+  if(DEMO) return; await enFile({id:"p:"+J.date,le:J.maj,chemin:`${APP.base}/${S.moi.id}/pointages/${J.date}.json`,texte:JSON.stringify(J,null,1),ecraser:true}); envoyerFile() }
+const planifie=c=>(c.taches||[]).length>0;
+/* dossier du chantier visible par les ouvriers (« Dossiers ouvriers/00021_SIMONS ») : jamais le dossier client */
+const dosChantier=c=>c&&c.dossierOuv?`/Gaston Miesse/Dossiers chantiers IH pour ouvriers/Dossiers ouvriers/${c.dossierOuv}`:"";
+/* liste de chantiers : d'abord ceux où l'ouvrier est planifié, puis tous les autres chantiers en cours */
+const optChantiers=(sel,avecVide,dos)=>{ const Ch=S.plan?S.plan.chantiers:[], o=c=>`<option value="${esc(c.uid)}" ${c.uid===sel?"selected":""}>${esc(c.numero)} ${esc(c.nom)}</option>`, P=Ch.filter(planifie), A=Ch.filter(c=>!planifie(c));
+  return `${P.length?`<optgroup label="${dos?"Mes dossiers planifiés":"Mes chantiers planifiés"}">${P.map(o).join("")}</optgroup>`:""}${A.length?`<optgroup label="${dos?"Tous les autres dossiers":"Tous les autres chantiers"}">${A.map(o).join("")}</optgroup>`:""}${avecVide?`<option value="" ${sel===""?"selected":""}>${dos?"Autre (pas de dossier)":"Autre (pas de chantier)"}</option>`:""}` };
+const chantierDe=uid=>(S.plan&&S.plan.chantiers||[]).find(c=>c.uid===uid);
+const tachesDuJour=(d,uid)=>(S.plan&&S.plan.chantiers||[]).flatMap(c=>c.taches.filter(t=>t.deb<=d&&t.fin>=d&&(!uid||c.uid===uid)).map(t=>({c,t})));
+const posteDe=(c,id)=>c&&(c.postes||[]).find(p=>p.id===id);
+const nomMach=id=>(((S.cfg&&S.cfg.machines)||[]).find(m=>m.id===id)||{}).nom||id;
+/* plus longue interruption non pointée entre deux tranches (pour signaler une pause de midi déjà non pointée) */
+function trouMax(J){ const T=J.tranches.slice().sort((a,b)=>a.debut.localeCompare(b.debut)); let m=0; for(let i=1;i<T.length;i++) m=Math.max(m,enMin(T[i].debut)-enMin(T[i-1].fin)); return m }
+
+function vueJour(Z){ const d=S.jourVu||auj(), J=jourDe(d), bloque=valide(d), prevus=tachesDuJour(d), midi=(S.cfg&&+S.cfg.midi)||30;
+  const NJ=netJour(J), brut=NJ.brut, net=NJ.net, trou=trouMax(J);
+  Z.innerHTML=`${DEMO?`<div class="demo">Mode démonstration : rien n'est envoyé.</div>`:""}
+  <div class="carte"><div style="display:flex;align-items:center;gap:8px"><button class="btn sm" data-j="-1" aria-label="Jour précédent">‹</button><h2 style="flex:1;text-align:center;margin:0">${d===auj()?"Aujourd'hui":esc(jourFr(d))}</h2><button class="btn sm" data-j="1" aria-label="Jour suivant" ${d>=auj()?"disabled":""}>›</button></div>
+    ${J.corrigeBureau?`<p class="pt" style="margin:8px 0 0"><span class="pill p-att">${J.supprimeBureau?"Supprimée":"Corrigée"} par le bureau${J.corrigePar?" ("+esc(J.corrigePar)+")":""}</span> ${J.supprimeBureau?"Cette journée a été supprimée par le bureau.":"Les heures ci-dessous sont celles corrigées par le bureau."}</p>`:""}</div>
+  ${(()=>{ const D=etatDemande(d), vi=(S.plan&&S.plan.validesInfo||{})[d];
+    if(bloque){ return `<div class="carte" style="border-left:4px solid #1F7A4D"><p style="margin:0">🔒 <b>Journée validée par le bureau</b> ${vi?`<span class="mut pt" data-notr>(${esc(vi.par||"")}, ${esc(jourFr(String(vi.le).slice(0,10)))})</span>`:""}</p><p class="mut pt" style="margin:6px 0 0">Vous ne pouvez plus la modifier. Si une erreur doit être corrigée, demandez une modification au bureau.</p>
+      ${D&&D.statut==="envoyee"||D&&D.statut==="attente"?`<p class="pt" style="margin:8px 0 0"><span class="pill p-att">Demande envoyée au bureau : en attente de réponse.</span></p>`:""}
+      ${D&&D.statut==="refusee"?`<p class="pt" style="margin:8px 0 0"><span class="pill p-err">Votre demande a été refusée.</span></p>${D.reponse?`<p class="pt" style="margin:4px 0 0"><b>Réponse du bureau :</b> <span>${esc(D.reponse)}</span></p>`:""}`:""}
+      ${!D||D.statut==="refusee"||D.statut==="acceptee"?`<div id="dmF" style="margin-top:10px"><button class="btn" id="dmB">${D&&D.statut==="refusee"?"Envoyer une nouvelle demande":"Demander une modification"}</button></div>`:""}</div>` }
+    if(D&&D.statut==="acceptee") return `<div class="carte" style="border-left:4px solid #1E4E86"><p class="pt" style="margin:0">Votre demande a été acceptée : vous pouvez modifier la journée. Elle sera de nouveau validée par le bureau.</p></div>`;
+    return "" })()}
+  ${(()=>{ const CR=prevuJour(d), AB=absencePrevue(d); if(!CR.length&&!AB&&!prevus.length) return "";
+    return `<div class="carte"><h2>Prévu</h2>${AB?`<p style="margin:0 0 6px"><span class="pill" style="background:#EDE6FA;color:#5B3FA0">${esc(AB.type)}</span>${AB.part&&AB.part!=="j"?` <span class="pt">${esc(PARTS[AB.part])}</span>`:""}${AB.note?` <span class="mut pt">${esc(AB.note)}</span>`:""}</p>`:""}
+      ${CR.map(x=>`<div class="lig"><div>${x.part&&x.part!=="j"?`<span class="pill p-att">${esc(PARTS[x.part])}</span> `:""}<b>${esc(x.numero)} ${esc(x.nom)}</b>${(x.taches||[]).map(t=>`<div class="mut pt">${esc(t)}</div>`).join("")}</div></div>`).join("")}
+      ${CR.length?"":prevus.map(({c,t})=>`<div class="lig"><div><b>${esc(c.numero)} ${esc(c.nom)}</b><div class="mut">${esc(t.lib)}</div></div><span class="mut pt">${esc(jourFr(t.deb))} → ${esc(jourFr(t.fin))}</span></div>`).join("")}</div>` })()}
+  <div class="carte"><h2>Ma journée</h2>
+    <label class="f">Type de journée<select id="prest" ${bloque?"disabled":""}>${((S.cfg&&S.cfg.prestations)||["Travail"]).map(p=>`<option ${J.prestation===p?"selected":""}>${esc(p)}</option>`).join("")}</select></label>
+    ${J.prestation==="Travail"?`
+    ${J.tranches.length?J.tranches.map((t,i)=>{ const c=chantierDe(t.chantier), p=posteDe(c,t.poste); return `<div class="lig"><div style="min-width:0"><b>${esc(t.debut)} – ${esc(t.fin)}</b> <span class="mut">(${duree(enMin(t.fin)-enMin(t.debut))})</span><div class="pt"><b>${esc(c?c.numero+" "+c.nom:t.numero||"")}</b></div><div class="mut pt">${p?esc((p.code?p.code+" ":"")+p.lib):esc(t.posteLib||"poste non précisé")}</div>${(t.machines||[]).length?`<div class="mut pt">🚜 ${t.machines.map(id=>esc(nomMach(id))).join(", ")}</div>`:""}</div>${bloque?"":`<button class="btn sm" data-tr="${i}">Modifier</button>`}</div>` }).join(""):`<p class="mut">Aucune tranche pointée.</p>`}
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px"><span class="mut">Total ${duree(brut)}${NJ.midi?`<br>− ${midi} min de midi`:""}</span><span class="big">${duree(net)}</span></div>
+    ${trou>=midi&&NJ.midi?`<p class="pt" style="margin:6px 0 0"><span class="pill p-att">À vérifier</span> Il y a une interruption de ${duree(trou)} entre deux tranches : les ${midi} min de midi sont déjà déduites automatiquement, ne laissez pas de trou pour le dîner.</p>`:""}
+    ${bloque?"":`<button class="btn pr" id="add">＋ Ajouter une tranche</button>`}`:`<p class="mut">Journée non travaillée : aucune heure à pointer.</p>`}
+  </div>
+  <div class="carte"><h2>Remarque</h2><textarea id="rem" placeholder="Retard de livraison, problème sur chantier…" ${bloque?"disabled":""}>${esc(J.remarque||"")}</textarea></div>`;
+  $$("[data-j]",Z).forEach(b=>b.onclick=()=>{ S.jourVu=ajJ(d,+b.dataset.j); if(S.jourVu>auj()) S.jourVu=auj(); rendre() });
+  const dmB=$("#dmB",Z); if(dmB) dmB.onclick=()=>{ const F=$("#dmF",Z); F.innerHTML=`<label class="f">${esc(tr("Expliquez ce qu'il faut modifier et pourquoi"))}<textarea id="dmT" rows="3"></textarea></label><div style="display:flex;gap:8px;margin-top:6px"><button class="btn pr" id="dmOk">${esc(tr("Envoyer la demande"))}</button><button class="btn" id="dmX">${esc(tr("Annuler"))}</button></div>`;
+    $("#dmX",Z).onclick=()=>rendre(); $("#dmOk",Z).onclick=async()=>{ const t=$("#dmT",Z).value.trim(); if(!t){ toast(tr("Écrivez ce qu'il faut modifier.")); return } $("#dmOk",Z).disabled=true; await demanderModif(d,t); rendre() }; $("#dmT",Z).focus() };
+  if(bloque) return;
+  const ps=$("#prest",Z); ps.onchange=async()=>{ if(ps.value!=="Travail"&&J.tranches.length&&!confirm(tr(`Passer la journée en « ${ps.value} » ? Les tranches pointées seront retirées.`))){ ps.value=J.prestation; return } J.prestation=ps.value; if(J.prestation!=="Travail"&&J.tranches.length){ (J.corrections=J.corrections||[]).push({le:new Date().toISOString(),quoi:`journée passée en « ${J.prestation} », ${J.tranches.length} tranche(s) retirée(s)`,avant:J.tranches}); J.tranches=[] } await sauverJour(J); rendre() };
+  const ad=$("#add",Z); if(ad) ad.onclick=()=>formTranche(J,-1);
+  $$("[data-tr]",Z).forEach(b=>b.onclick=()=>formTranche(J,+b.dataset.tr));
+  const rm=$("#rem",Z); rm.onchange=async()=>{ J.remarque=rm.value.trim(); await sauverJour(J); toast("Remarque enregistrée") } }
+
+/* ajouter ou modifier une tranche : heures, chantier, poste du dossier, machines */
+function formTranche(J,i,pre){ const Z=$("#Z"), neuf=i<0, d=J.date, Ch=S.plan?S.plan.chantiers:[], prevus=tachesDuJour(d); scrollTo(0,0);
+  const der=J.tranches.slice().sort((a,b)=>a.fin.localeCompare(b.fin)).pop();
+  const pp=pre&&pre.chantier?prevus.find(x=>x.c.uid===pre.chantier):null;
+  const t=neuf?{chantier:(pre&&pre.chantier)||(der&&der.chantier)||(prevus[0]&&prevus[0].c.uid)||(Ch[0]&&Ch[0].uid)||"",poste:pre&&pre.chantier?((pp&&pp.t.poste)||(der&&der.chantier===pre.chantier&&der.poste)||""):((der&&der.poste)||(prevus[0]&&prevus[0].t.poste)||""),debut:der?der.fin:"07:30",fin:d===auj()?maintenant5():(der?versHM(Math.min(enMin(der.fin)+120,23*60)):"16:00"),machines:[]}:{...J.tranches[i],machines:[...(J.tranches[i].machines||[])]};
+  if(neuf&&enMin(t.fin)<=enMin(t.debut)) t.fin=versHM(Math.min(enMin(t.debut)+60,23*60+55));
+  const optPostes=uid=>{ const c=chantierDe(uid); if(!c) return `<option value="">—</option>`; const P=c.postes||[], prev=new Set(prevus.filter(x=>x.c.uid===uid).map(x=>x.t.poste).filter(Boolean));
+    const o=p=>`<option value="${esc(p.id)}" ${p.id===t.poste?"selected":""}>${esc((p.code?p.code+" ":"")+p.lib)}</option>`;
+    return `<option value="" ${t.poste?"":"selected"}>— Choisir le poste —</option>${prev.size?`<optgroup label="Prévu aujourd'hui">${P.filter(p=>prev.has(p.id)).map(o).join("")}</optgroup><optgroup label="Tous les postes">${P.filter(p=>!prev.has(p.id)).map(o).join("")}</optgroup>`:P.map(o).join("")}<option value="autre" ${t.poste==="autre"?"selected":""}>Autre travail (hors poste du devis)</option>` };
+  Z.innerHTML=`<div class="carte"><h2>${neuf?"Ajouter une tranche":"Modifier la tranche"}</h2><p class="mut pt" style="margin:0">${esc(jourFr(d))}</p>
+    <div style="display:flex;gap:10px"><label class="f" style="flex:1">De<input type="time" id="td" value="${esc(t.debut)}" step="300"></label><label class="f" style="flex:1">À<input type="time" id="tf" value="${esc(t.fin)}" step="300"></label></div>
+    ${d===auj()?`<button class="btn sm" id="now" style="margin-top:8px">Fin = maintenant</button>`:""}
+    <label class="f">Dossier<select id="tc">${optChantiers(t.chantier,false,true)}</select></label>
+    <label class="f">Poste du dossier<select id="tp">${optPostes(t.chantier)}</select></label>
+    <div id="tpa" style="${t.poste==="autre"?"":"display:none"}"><label class="f">Quel travail ?<input id="tpl" value="${esc(t.posteLib||"")}" placeholder="rangement dépôt, réception livraison…"></label></div>
+    <label class="f" style="margin-bottom:0">Machines utilisées pendant cette tranche</label><div class="chips">${((S.cfg&&S.cfg.machines)||[]).map(m=>`<button type="button" class="chip" data-m="${esc(m.id)}" aria-pressed="${t.machines.includes(m.id)}">${esc(m.nom)}</button>`).join("")||`<span class="mut">Aucune machine dans les paramètres.</span>`}</div>
+    ${neuf?"":`<label class="f">Pourquoi cette modification ?<input id="tw" placeholder="erreur d'heure, mauvais poste…"></label>`}
+    <p class="pill p-err" id="terr" style="display:none;margin-top:10px"></p>
+    <button class="btn pr" id="tok">Enregistrer</button>${neuf?"":`<button class="btn" id="tsup">Supprimer cette tranche</button>`}<button class="btn" id="tann">Annuler</button></div>`;
+  const tc=$("#tc"), tp=$("#tp"), err=m=>{ const e=$("#terr"); e.textContent=m; e.style.display=m?"inline-block":"none" };
+  tc.onchange=()=>{ t.chantier=tc.value; t.poste=""; tp.innerHTML=optPostes(t.chantier); $("#tpa").style.display="none" };
+  tp.onchange=()=>{ $("#tpa").style.display=tp.value==="autre"?"":"none" };
+  const nw=$("#now"); if(nw) nw.onclick=()=>{ $("#tf").value=maintenant5() };
+  $$("[data-m]",Z).forEach(b=>b.onclick=()=>{ const id=b.dataset.m, k=t.machines.indexOf(id); if(k>=0) t.machines.splice(k,1); else t.machines.push(id); b.setAttribute("aria-pressed",k<0) });
+  $("#tann").onclick=rendre;
+  const su=$("#tsup"); if(su) su.onclick=async()=>{ if(!confirm(tr("Supprimer cette tranche ?"))) return; const av=J.tranches.splice(i,1)[0]; (J.corrections=J.corrections||[]).push({le:new Date().toISOString(),quoi:"tranche supprimée",avant:av,pourquoi:$("#tw").value.trim()}); await sauverJour(J); toast("Tranche supprimée"); rendre() };
+  $("#tok").onclick=async()=>{ const a=$("#td").value, b=$("#tf").value, c=chantierDe(tc.value);
+    if(!a||!b) return err("Indiquez l'heure de début et de fin"); if(enMin(b)<=enMin(a)) return err("La fin doit être après le début");
+    if(d===auj()&&enMin(b)>enMin(maintenant5())+10) return err("La fin ne peut pas être dans le futur");
+    if(!c) return err("Choisissez le dossier"); if(!tp.value) return err("Choisissez le poste sur lequel vous avez travaillé");
+    if(tp.value==="autre"&&!$("#tpl").value.trim()) return err("Décrivez le travail");
+    const chev=J.tranches.find((x,k)=>k!==i&&enMin(a)<enMin(x.fin)&&enMin(b)>enMin(x.debut)); if(chev) return err(`Chevauche la tranche ${chev.debut} – ${chev.fin}`);
+    const p=posteDe(c,tp.value), btn=$("#tok"); btn.disabled=true;
+    const nv={id:t.id||("t"+Date.now().toString(36)),debut:a,fin:b,chantier:c.uid,numero:c.numero,poste:tp.value,posteCode:p?p.code||"":"",posteLib:p?p.lib:(tp.value==="autre"?$("#tpl").value.trim():""),machines:t.machines,saisieLe:t.saisieLe||new Date().toISOString(),gps:t.gps||await positionGPS()};
+    if(neuf) J.tranches.push(nv); else { const av=J.tranches[i]; J.tranches[i]={...nv,modifieLe:new Date().toISOString()}; (J.corrections=J.corrections||[]).push({le:new Date().toISOString(),quoi:"tranche modifiée",avant:av,apres:J.tranches[i],pourquoi:$("#tw").value.trim()}) }
+    await sauverJour(J); toast(neuf?`Tranche ${a} – ${b} enregistrée`:"Tranche modifiée"); rendre() } }
+
+
+/* ---------------- planning (Gantt simplifié de l'ouvrier) ---------------- */
+function vuePlanning(Z){ const P=(S.plan&&S.plan.prevus)||{}, AB=(S.plan&&S.plan.absences)||{}, R=(S.plan&&S.plan.route)||{}, a=auj(); S.agM=S.agM||"sem"; S.agD=S.agD||a; S.agSel=S.agSel||a;
+  const couleur=n=>{ const C=["#1B7A3E","#C2410C","#15803D","#7C3AED","#B91C1C","#0E7490","#A16207","#BE185D"]; let h=0; for(const ch of String(n)) h=(h*31+ch.charCodeAt(0))>>>0; return C[h%C.length] };
+  const lundi=d=>ajJ(d,-((new Date(d+"T12:00").getDay()+6)%7)), m0=S.agD.slice(0,8)+"01";
+  const jours=S.agM==="sem"?[...Array(7)].map((_,i)=>ajJ(lundi(S.agD),i)):(()=>{ const d0=lundi(m0); return [...Array(42)].map((_,i)=>ajJ(d0,i)) })();
+  const titre=S.agM==="sem"?`${jourFr(jours[0])} → ${jourFr(jours[6])}`:new Date(m0+"T12:00").toLocaleDateString(langue()==="ro"?"ro-RO":langue()==="it"?"it-IT":"fr-BE",{month:"long",year:"numeric"});
+  const cell=d=>{ const L=P[d]||[], ab=AB[d], dn=+d.slice(8); return `<div class="c ${d===a?"t":""} ${d===S.agSel?"s":""} ${S.agM==="mois"&&d.slice(0,7)!==m0.slice(0,7)?"o":""}" data-ag="${d}"><span class="n">${dn}</span>${ab?`<span class="b" style="background:#7C5BC4">${esc(ab.type)}</span>`:""}${L.map(x=>`<span class="b" style="background:${couleur(x.numero)}">${esc(x.numero)}${x.part&&x.part!=="j"?(x.part==="am"?" ☀":" ☾"):""}${S.agM==="sem"?` <span style="font-weight:400">${esc(x.nom)}</span>`:""}</span>`).join("")}</div>` };
+  const sel=S.agSel, L=P[sel]||[], ab=AB[sel], RR=R[sel]||[];
+  Z.innerHTML=`<div class="carte"><div style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><button class="btn sm" data-agn="-1" style="margin:0">‹</button><b style="flex:1;text-align:center;text-transform:capitalize">${esc(titre)}</b><button class="btn sm" data-agn="1" style="margin:0">›</button></div>
+    <div style="display:flex;gap:6px;margin-bottom:8px"><button class="btn sm ${S.agM==="sem"?"pr":""}" data-agm="sem" style="flex:1;margin:0">Semaine</button><button class="btn sm ${S.agM==="mois"?"pr":""}" data-agm="mois" style="flex:1;margin:0">Mois</button><button class="btn sm" id="agT" style="flex:1;margin:0">Aujourd'hui</button></div>
+    <div class="agh">${["L","M","M","J","V","S","D"].map(x=>`<span>${x}</span>`).join("")}</div><div class="ag">${jours.map(cell).join("")}</div></div>
+    <div class="carte"><h2>${sel===a?"Aujourd'hui":esc(jourFr(sel))}</h2>
+      ${ab?`<p style="margin:0 0 6px"><span class="pill" style="background:#EDE6FA;color:#5B3FA0">${esc(ab.type)}</span>${ab.note?` <span class="mut pt">${esc(ab.note)}</span>`:""}</p>`:""}
+      ${L.length?L.map(x=>{ const r=RR.find(c=>c.numero===x.numero)||{}, avec=(r.equipe||[]).filter(n=>n!==((S.moi&&S.moi.nom)||"")); return `<div class="chr" style="--c:${couleur(x.numero)}"><b>${esc(x.numero)} ${esc(x.nom)}</b>${x.part&&x.part!=="j"?` <span class="pill p-att">${esc(PARTS[x.part])}</span>`:""}
+          ${avec.length?`<div class="pt">👷 Avec : ${avec.map(esc).join(", ")}</div>`:""}${r.adresse?`<div class="pt mut">📍 ${esc(r.adresse)}</div>`:""}${(x.taches||[]).map(t=>`<div class="pt mut">• <span>${esc(t)}</span></div>`).join("")}</div>` }).join("")+(R[sel]?`<button class="btn pr" id="agFr">Ouvrir la feuille de route</button>`:""):(ab?"":`<p class="mut">Rien de prévu.</p>`)}</div>`;
+  $$("[data-ag]",Z).forEach(c=>c.onclick=()=>{ S.agSel=c.dataset.ag; rendre() });
+  $$("[data-agm]",Z).forEach(b=>b.onclick=()=>{ S.agM=b.dataset.agm; rendre() });
+  $$("[data-agn]",Z).forEach(b=>b.onclick=()=>{ const n=+b.dataset.agn; if(S.agM==="sem") S.agD=ajJ(S.agD,7*n); else { const d=new Date(m0+"T12:00"); d.setMonth(d.getMonth()+n); S.agD=d.toISOString().slice(0,10) } rendre() });
+  $("#agT",Z).onclick=()=>{ S.agD=a; S.agSel=a; rendre() };
+  const fr=$("#agFr",Z); if(fr) fr.onclick=()=>{ S.vue="route"; (S.ouv=S.ouv||{}); RR.forEach(c=>{ S.ouv[sel+"|"+c.uid]=true }); rendre(); setTimeout(()=>{ const e=document.getElementById("jr-"+sel); if(e) e.scrollIntoView({behavior:"smooth",block:"start"}) },60) } }
+
+/* 1.9.11 : liste « à charger » de la feuille de route — cochée par l'ouvrier, envoyée au bureau (et gardée sur le téléphone hors réseau) */
+const CHG=LS.get("charge")||{};
+/* 1.9.12 : matériaux et machines séparés ; quantité totale ; l'ouvrier note ce qu'il a pris s'il n'a pas tout pris (le reste revient le lendemain) */
+const chItems=c=>c?(c.items||Object.fromEntries((c.k||[]).map(k=>[k,null]))):null;
+function chargeOk(d,u,tid,k,pl){ const c=chItems(CHG[d+"|"+u+"|"+tid]); if(c) return k in c; return !!(pl&&pl[k]) }
+function chargeQ(d,u,tid,k,pl){ const c=chItems(CHG[d+"|"+u+"|"+tid]); if(c) return c[k]; return pl&&pl[k]?pl[k].q:null }
+/* 1.10.5 : reste à prendre calculé sur le téléphone, tout de suite : prises des jours précédents connues du bureau + coches faites sur ce téléphone */
+function resteLocal(d,u,x,m){ const H=x.hist||{}, jours=new Set(Object.keys(H)); Object.keys(CHG).forEach(k=>{ const [j,uu,t]=k.split("|"); if(uu===u&&t===x.id&&j<d) jours.add(j) });
+  let pris=0, fini=false; jours.forEach(j=>{ if(j>=d) return; const loc=chItems(CHG[j+"|"+u+"|"+x.id]), e={...(H[j]||{}),...(loc||{})}; if(loc) Object.keys(H[j]||{}).forEach(k=>{ if(!(k in loc)) delete e[k] }); if(!(m.k in e)) return; const q=e[m.k]; if(q==null||m.tot==null) fini=true; else pris+=+q||0 });
+  if(m.tot==null) return {reste:null,fait:fini}; const reste=fini?0:Math.max(0,Math.round((+m.tot-pris)*1000)/1000); return {reste,fait:fini||reste<=0} }
+function ligneChg(d,u,x,m,mach){ const id=`${d}|${u}|${x.id}|${m.k}`, nb=v=>v==null?"":String(v).replace(".",",");
+  if(m.fait) return `<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #EEF1F5;color:#6B7280"><span style="width:22px;text-align:center">✓</span><span><span>${esc(m.des)}</span> · <span>déjà pris</span></span></div>`;
+  const RL=resteLocal(d,u,x,m); if(RL.fait) return ""; const ok=chargeOk(d,u,x.id,m.k,x.charge), q=chargeQ(d,u,x.id,m.k,x.charge), aP=RL.reste!=null?RL.reste:m.tot;
+  return `<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #EEF1F5"><input type="checkbox" data-chg="${esc(id)}" ${ok?"checked":""} style="width:24px;height:24px;flex:none;margin-top:1px"><span style="flex:1">
+      <span data-des${ok?' style="text-decoration:line-through;color:#6B7280"':""}>${esc(m.des)}</span>${!mach&&aP!=null?` <b>${nb(aP)} ${esc(m.u||"")}</b>${RL.reste!=null&&m.tot!=null&&RL.reste<m.tot?` <span class="mut">(reste sur ${nb(m.tot)})</span>`:""}`:""}
+      ${mach?(m.prov==="location"?` <span class="pill p-att">Location</span>${m.ou?` <span>${esc(m.ou)}</span>`:""}`:` <span class="pill p-att">Dépôt</span>`):(m.prov?` <span class="pill p-att">${esc({depot:"Dépôt",fournisseur:"Fournisseur",livraison:"Livraison chantier",location:"Location",chantier:"Déjà sur chantier"}[m.prov]||m.prov)}</span>${m.prov==="fournisseur"&&m.ou?` <span>${esc(m.ou)}</span>`:""}`:"")}
+      ${m.rem?`<br><span class="mut">${esc(m.rem)}</span>`:""}
+      ${!mach&&aP!=null?`<span data-chqz="${esc(id)}" style="display:${ok?"flex":"none"};gap:6px;align-items:center;margin-top:4px"><span class="mut">Pris :</span><input data-chq="${esc(id)}" data-reste="${aP}" inputmode="decimal" value="${esc(nb(q!=null?q:aP))}" style="width:80px;padding:4px 6px"> <span>${esc(m.u||"")}</span></span>`:""}</span></label>` }
+async function chargeEnvoyer(d,u,tid,items){ const le=new Date().toISOString(); CHG[d+"|"+u+"|"+tid]={items,le}; LS.set("charge",CHG); if(DEMO) return;
+  await enFile({id:"c:"+d+"|"+u+"|"+tid,le,chemin:`${APP.base}/${S.moi.id}/charge/${d}__${u}__${encodeURIComponent(tid)}.json`,texte:JSON.stringify({j:d,uid:u,tId:tid,items,k:Object.keys(items),le,ouvrier:S.moi.id},null,1),ecraser:true}); envoyerFile() }
+/* absence d'un jour : raison (types de journée des réglages, sauf « Travail ») */
+function formAbsence(d){ const Z=$("#Z"), J=jourDe(d), T=((S.cfg&&S.cfg.prestations)||["Travail","Congé","Maladie"]).filter(p=>p!=="Travail"); scrollTo(0,0);
+  Z.innerHTML=`<div class="carte"><h2>Je ne travaille pas</h2><p class="mut pt" style="margin:0">${esc(jourFr(d))}</p>
+    <label class="f">Raison<select id="ab">${T.map(p=>`<option>${esc(p)}</option>`).join("")}</select></label>
+    <label class="f">Précision (facultatif)<input id="abn" placeholder="certificat envoyé, rendez-vous…"></label>
+    ${J.tranches.length?`<p class="pill p-att">Les ${J.tranches.length} tranche(s) pointée(s) ce jour seront retirées.</p>`:""}
+    <button class="btn pr" id="abok">Enregistrer</button><button class="btn" id="abx">Annuler</button></div>`;
+  $("#abx").onclick=rendre;
+  $("#abok").onclick=async()=>{ if(J.tranches.length) (J.corrections=J.corrections||[]).push({le:new Date().toISOString(),quoi:"journée passée en absence",avant:J.tranches.slice()}); J.tranches=[]; J.prestation=$("#ab").value; const n=$("#abn").value.trim(); if(n) J.remarque=n; await sauverJour(J); toast(tr("Absence enregistrée")); rendre() } }
+function formAutreJour(){ const Z=$("#Z"); scrollTo(0,0);
+  Z.innerHTML=`<div class="carte"><h2>Autre jour</h2><label class="f">Date<input type="date" id="ajd" value="${auj()}" max="${auj()}"></label>
+    <button class="btn pr" id="ajp">⏱ Pointer un dossier ce jour</button><button class="btn" id="aja">Je ne travaillais pas ce jour</button><button class="btn" id="ajx">Annuler</button></div>`;
+  const dd=()=>{ const v=$("#ajd").value; if(!v||v>auj()){ toast(tr("Choisissez une date passée ou aujourd'hui")); return null } if(valide(v)){ toast(tr("Cette journée est validée par le bureau : demandez une modification.")); return null } return v };
+  $("#ajx").onclick=rendre; $("#ajp").onclick=()=>{ const d=dd(); if(!d) return; const J=jourDe(d); if(J.prestation!=="Travail"){ toast(tr("Annulez d'abord l'absence de ce jour.")); return } formTranche(J,-1,{}) }; $("#aja").onclick=()=>{ const d=dd(); if(d) formAbsence(d) } }
+/* questions : réponses non vues, vu (accusé envoyé au bureau), archivage */
+const QV=LS.get("qvus",{});
+function qNonVues(){ const Rp=(S.plan&&S.plan.reponses)||{}; return (S.qs||[]).filter(q=>Rp[q.id]&&!QV[q.id]) }
+async function qMarquer(id,quoi){ const le=new Date().toISOString(); QV[id]={...(QV[id]||{}),vu:QV[id]&&QV[id].vu||le,...(quoi==="archive"?{archive:le}:{})}; LS.set("qvus",QV); if(DEMO) return;
+  await enFile({id:"v:"+id,le,chemin:`${APP.base}/${S.moi.id}/vus/${id}.json`,texte:JSON.stringify({id,ouvrier:S.moi.id,vu:QV[id].vu,archive:QV[id].archive||null},null,1),ecraser:true}); envoyerFile() }
+function vueRoute(Z){ const R=(S.plan&&S.plan.route)||null; if(!R) return vueRouteAncienne(Z);
+  const nb=x=>x==null?"":String(x).replace(".",","), PART={am:"matin",pm:"après-midi"}, PROV={depot:"Dépôt",livraison:"Livraison chantier",location:"Location",chantier:"Déjà sur chantier"}, qte=(x,u)=>x==null?"":`${nb(x)} ${esc(u||"")}`, a=auj();
+  const poste=(c,x,d)=>`<div class="lig" style="display:block;border-left:4px solid #1B7A3E;padding-left:8px;margin:8px 0">
+      <b>${esc(x.code?x.code+" ":"")}<span>${esc(x.lib)}</span></b>${x.part?` <span class="pill p-att">${esc(PART[x.part]||x.part)}</span>`:""}${x.nbJours>1&&x.jourN>0?` <span class="mut pt">jour ${x.jourN}/${x.nbJours}</span>`:""}
+      ${x.desc?`<details class="pt" style="margin-top:2px"><summary class="mut">Description du poste</summary><div style="white-space:pre-wrap">${esc(x.desc)}</div></details>`:""}
+      ${x.q!=null?`<div class="pt" style="margin-top:4px">Quantité du poste : <b>${qte(x.q,x.u)}</b></div>`:""}
+      ${x.pct!=null?`<div class="pt">Déjà fait : <b>${Math.round(x.pct*100)} %</b>${x.q!=null&&x.pct<1?` · reste ≈ ${qte(Math.round(x.q*(1-x.pct)*10)/10,x.u)}`:""}</div>`:""}
+      ${x.consigne?`<div class="pt" style="margin-top:4px;background:#FFF6D6;border-radius:6px;padding:4px 6px"><b>Consigne</b> : <span>${esc(x.consigne)}</span></div>`:""}
+      ${(x.docs||[]).length?`<div class="pt" style="margin-top:4px"><b>Plans et fiches</b>${x.docs.map(dc=>`<div>📄 <a href="#" data-ouvr="${esc(dosChantier(c)+"/"+dc.rel)}">${nomFichierHTML(dc.nom)}</a></div>`).join("")}</div>`:""}
+      ${(()=>{ const M=(x.mat||[]).filter(m=>!resteLocal(d,c.uid,x,m).fait); return M.length?`<div class="pt" style="margin-top:8px"><b>📦 Matériaux</b>${M.map(m=>ligneChg(d,c.uid,x,m,false)).join("")}</div>`:"" })()}
+      ${(()=>{ const M=(x.mach||[]).filter(m=>!resteLocal(d,c.uid,x,m).fait); return M.length?`<div class="pt" style="margin-top:8px"><b>🚜 Machines et outils</b>${M.map(m=>ligneChg(d,c.uid,x,m,true)).join("")}</div>`:"" })()}
+      </div>`;
+  S.ouv=S.ouv||{}; const moi=(S.moi&&S.moi.nom)||"";
+  const passes=[...Array(7)].map((_,i)=>ajJ(a,-7+i)).filter(d=>R[d]||jourDe(d).tranches.length||jourDe(d).prestation!=="Travail"&&LS.get(jourCle(d),null));
+  const futurs=Object.keys(R).filter(d=>d>=a).sort(); if(!futurs.includes(a)) futurs.unshift(a);
+  const hCh=(d,uid)=>jourDe(d).tranches.filter(t=>t.chantier===uid).reduce((s,t)=>s+Math.max(0,enMin(t.fin)-enMin(t.debut)),0);
+  const couleur=n=>{ const P=["#1B7A3E","#C2410C","#15803D","#7C3AED","#B91C1C","#0E7490","#A16207","#BE185D"]; let h=0; for(const ch of String(n)) h=(h*31+ch.charCodeAt(0))>>>0; return P[h%P.length] };
+  const carteJour=d=>{ const L=R[d]||[], J=jourDe(d), passe=d<=a, abs=J.prestation&&J.prestation!=="Travail", NJ=netJour(J), bloque=valide(d);
+    return `<div class="carte jr" id="jr-${d}"><div class="jh"><h2>${d===a?"Aujourd'hui":esc(jourFr(d))}</h2>${passe&&!abs&&NJ.brut?`<span class="hchip" title="Total de la journée">⏱ ${duree(NJ.net)}</span>`:""}${bloque?` <span title="Validée par le bureau">🔒</span>`:""}</div>
+      ${passe&&NJ.midi&&!abs?`<p class="mut pt" style="margin:-4px 0 4px">dont − ${NJ.midi} min de midi</p>`:""}
+      ${abs?`<div style="background:#EDE6FA;border-radius:8px;padding:8px 10px;margin:4px 0"><b>${esc(J.prestation)}</b>${J.remarque?` <span class="mut">· <span>${esc(J.remarque)}</span></span>`:""}${bloque?"":`<button class="btn sm" data-absx="${d}" style="margin:6px 0 0">Annuler l'absence</button>`}</div>`:""}
+      ${L.length?L.map(c=>{ const k=d+"|"+c.uid, ouv=!!S.ouv[k], h=hCh(d,c.uid), avec=(c.equipe||[]).filter(n=>n!==moi), cc=chantierDe(c.uid);
+        return `<div class="chr" style="--c:${couleur(c.numero)}"><div class="tt"><div class="x"><b>${esc(c.numero)} ${esc(c.nom)}</b>${(c.postes||[]).some(x=>x.part)?` <span class="pill p-att">${esc(PART[(c.postes.find(x=>x.part)||{}).part]||"")}</span>`:""}
+            ${avec.length?`<div class="pt">👷 Avec : ${avec.map(esc).join(", ")}</div>`:""}${c.adresse?`<div class="pt mut">📍 ${esc(c.adresse)} · <a href="https://maps.google.com/?q=${encodeURIComponent(c.adresse)}" target="_blank" rel="noopener">itinéraire</a></div>`:""}
+            ${(c.consignes||[]).length?`<div class="pt" style="margin-top:4px;background:#FFF6D6;border-radius:6px;padding:3px 6px">📝 <span>${esc(c.consignes[0])}</span></div>`:""}</div>
+            ${h?`<span class="hchip">${duree(h)}</span>`:""}<button class="fl" data-ouv="${esc(k)}" aria-label="Détail">${ouv?"▾":"▸"}</button></div>
+          <div class="acts">${passe&&!abs&&!bloque?`<button class="btn pr" data-pt="${esc(k)}">⏱ Pointer</button>`:""}${cc?`<button class="btn" data-ch="${esc(c.uid)}">📁 Dossier</button>`:""}<button class="btn" data-qq="${esc(c.uid)}">❓ Question</button></div>
+          ${ouv?`<div style="margin-top:6px">${(c.postes||[]).map(x=>poste(c,x,d)).join("")}${(c.autres||[]).length?`<div class="pt mut" style="margin-top:6px"><b>Aussi sur le chantier ce jour</b>${c.autres.map(x=>`<div>• ${esc(x.code?x.code+" ":"")}<span>${esc(x.lib)}</span>${x.st?` — 🔧 ${esc(x.st)}`:(x.qui||[]).length?` — ${x.qui.map(esc).join(", ")}`:""}</div>`).join("")}</div>`:""}</div>`:""}</div>` }).join(""):(abs?"":`<p class="mut" style="margin:4px 0">Pas de chantier prévu.</p>`)}
+      ${passe&&!abs&&!bloque?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${L.length?"":`<button class="btn sm" data-pt="${esc(d)}|">⏱ Pointer un dossier</button>`}<button class="btn sm" data-abs="${d}">Je ne travaille pas ce jour</button></div>`:""}</div>` };
+  const nq=qNonVues();
+  Z.innerHTML=`${DEMO?`<div class="demo">Mode démonstration : rien n'est envoyé.</div>`:""}
+    ${nq.length?`<div class="carte" style="border-left:5px solid #D33;display:flex;align-items:center;gap:10px"><span style="font-size:22px">💬</span><div style="flex:1"><b>Le bureau a répondu</b><div class="mut pt">${nq.length} question${nq.length>1?"s":""}</div></div><button class="btn sm pr" id="vq">Voir</button></div>`:""}
+    <div style="display:flex;justify-content:flex-end;margin:0 0 6px"><button class="btn sm" id="autreJ">＋ Autre jour / absence</button></div>
+    ${passes.length?`<details class="carte" ${S.passeOuv?"open":""} id="psd"><summary><b>Jours précédents</b> <span class="mut pt">(${passes.length})</span></summary>${passes.map(carteJour).join("")}</details>`:""}
+    ${futurs.map(carteJour).join("")}`;
+  const psd=$("#psd",Z); if(psd) psd.ontoggle=()=>{ S.passeOuv=psd.open };
+  const vq=$("#vq",Z); if(vq) vq.onclick=()=>{ S.vue="q"; rendre(); scrollTo(0,0) };
+  $$("[data-ouv]",Z).forEach(b=>b.onclick=()=>{ S.ouv[b.dataset.ouv]=!S.ouv[b.dataset.ouv]; const y=scrollY; rendre(); scrollTo(0,y) });
+  $$("[data-pt]",Z).forEach(b=>b.onclick=()=>{ const [d,u]=b.dataset.pt.split("|"); const J=jourDe(d); if(J.prestation!=="Travail"){ toast(tr("Annulez d'abord l'absence de ce jour.")); return } formTranche(J,-1,{chantier:u||""}) });
+  $$("[data-ch]",Z).forEach(b=>b.onclick=()=>{ S.chantier=b.dataset.ch; S.vue="chantier"; rendre(); scrollTo(0,0) });
+  $$("[data-qq]",Z).forEach(b=>b.onclick=()=>{ S.chantier=b.dataset.qq; S.vue="q"; rendre(); scrollTo(0,0) });
+  $$("[data-abs]",Z).forEach(b=>b.onclick=()=>formAbsence(b.dataset.abs));
+  $$("[data-absx]",Z).forEach(b=>b.onclick=async()=>{ const J=jourDe(b.dataset.absx); J.prestation="Travail"; await sauverJour(J); rendre() });
+  $("#autreJ",Z).onclick=()=>formAutreJour();
+  const envoyerPoste=(d,u,tid)=>{ const items={}; $$("[data-chg]",Z).filter(x=>x.dataset.chg.startsWith(d+"|"+u+"|"+tid+"|")&&x.checked).forEach(x=>{ const k=x.dataset.chg.split("|")[3], qi=Z.querySelector(`[data-chq="${CSS.escape(x.dataset.chg)}"]`);
+      let q=null; if(qi){ const v=parseFloat(String(qi.value).replace(",",".")), r=parseFloat(qi.dataset.reste); if(isFinite(v)&&isFinite(r)&&v<r) q=Math.max(0,v) } items[k]=q }); chargeEnvoyer(d,u,tid,items) };
+  $$("[data-chg]",Z).forEach(cb=>cb.onchange=()=>{ const [d,u,tid]=cb.dataset.chg.split("|"); const row=cb.closest("label"), sp=row.querySelector("[data-des]"), qz=Z.querySelector(`[data-chqz="${CSS.escape(cb.dataset.chg)}"]`);
+    if(sp) sp.style.cssText=cb.checked?"text-decoration:line-through;color:#6B7280":""; if(qz) qz.style.display=cb.checked?"flex":"none"; envoyerPoste(d,u,tid); setTimeout(rendreDoux,150) });
+  $$("[data-chq]",Z).forEach(qi=>{ qi.onchange=()=>{ const [d,u,tid]=qi.dataset.chq.split("|"); envoyerPoste(d,u,tid); S.aRendre=true }; qi.onclick=e=>e.stopPropagation() });
+  $$("[data-ouvr]",Z).forEach(a=>a.onclick=async ev=>{ ev.preventDefault(); const w=window.open("","_blank"); try{ const r=await api("files/get_temporary_link",{path:a.dataset.ouvr}); if(w) w.location=r.link; else location.href=r.link }catch(e){ if(w) w.close(); toast("Impossible d'ouvrir le document") } }) }
+function vueRouteAncienne(Z){ const J=[0,1,2,3].map(i=>ajJ(auj(),i)), M=id=>((S.cfg&&S.cfg.machines)||[]).find(m=>m.id===id);
+  Z.innerHTML=`${DEMO?`<div class="demo">Mode démonstration.</div>`:""}${J.map(d=>{ const L=tachesDuJour(d); return `<div class="carte"><h2>${d===auj()?"Aujourd'hui":esc(jourFr(d))}</h2>${L.length?L.map(({c,t})=>`<div class="lig" style="display:block"><b>${esc(c.numero)} ${esc(c.nom)}</b> · ${esc(t.lib)}<div class="mut pt">${esc(c.adresse||"")}${c.adresse?` · <a href="https://maps.google.com/?q=${encodeURIComponent(c.adresse)}" target="_blank" rel="noopener">itinéraire</a>`:""}</div>
+      ${(t.mat||[]).length?`<div class="pt" style="margin-top:4px"><b>Matériaux</b>${t.mat.map(m=>`<div>• ${esc(m.q!=null?m.q+" "+(m.u||""):"")} ${esc(m.des)}</div>`).join("")}</div>`:""}
+      ${(t.mach||[]).length?`<div class="pt" style="margin-top:4px"><b>Machines</b>${t.mach.map(id=>`<div>• ${esc((M(id)||{}).nom||id)}</div>`).join("")}</div>`:""}
+      ${t.note?`<div class="pt" style="margin-top:4px"><b>Consignes</b><div>${esc(t.note)}</div></div>`:""}</div>`).join(""):`<p class="mut">Rien de prévu.</p>`}</div>` }).join("")}` }
+
+/* ---------------- chantier : documents et photos ---------------- */
+async function listerDossier(p){ let r=await api("files/list_folder",{path:p,limit:500}), E=r.entries; while(r.has_more){ r=await api("files/list_folder/continue",{cursor:r.cursor}); E=E.concat(r.entries) } return E }
+function vueChantier(Z){ S.kCh=kChantiers(); const Tous=S.plan?S.plan.chantiers:[], P=Tous.filter(planifie); if(!S.chOng) S.chOng=P.length?"plan":"tous"; const Ch=S.chOng==="plan"?P:Tous;
+  if(!Ch.some(x=>x.uid===S.chantier)) S.chantier=Ch.length?(tachesDuJour(auj()).find(x=>Ch.includes(x.c))||{c:Ch[0]}).c.uid:null; const c=chantierDe(S.chantier), sd=(S.cfg&&S.cfg.sousDossiers)||{};
+  Z.innerHTML=`${DEMO?`<div class="demo">Mode démonstration.</div>`:""}<div class="chips" style="margin:0 0 10px"><button class="chip" data-ong="plan" aria-pressed="${S.chOng==="plan"}">Mes chantiers planifiés (${P.length})</button><button class="chip" data-ong="tous" aria-pressed="${S.chOng==="tous"}">Tous les chantiers (${Tous.length})</button></div>
+  <div class="carte"><label class="f" style="margin:0">Dossier<select id="cs">${Ch.map(x=>`<option value="${esc(x.uid)}" ${x.uid===S.chantier?"selected":""}>${esc(x.numero)} ${esc(x.nom)}</option>`).join("")||`<option>Aucun dossier</option>`}</select></label>${c&&!planifie(c)?`<p class="pt" style="margin:8px 0 0"><span class="pill p-att">Pas planifié pour vous</span></p>`:""}${c&&c.adresse?`<p class="mut pt" style="margin:8px 0 0">${esc(c.adresse)} · <a href="https://maps.google.com/?q=${encodeURIComponent(c.adresse)}" target="_blank" rel="noopener">itinéraire</a></p>`:""}</div>
+  <div id="docs"><div class="carte mut">Chargement des documents…</div></div>
+  <div class="carte"><h2>Photos du chantier</h2><div class="duo"><label class="btn pr" style="cursor:pointer">📷 Prendre une photo<input type="file" accept="image/*" capture="environment" id="ph" hidden></label><label class="btn" style="cursor:pointer">🖼 Depuis la galerie<input type="file" accept="image/*" multiple id="ph2" hidden></label></div><div class="grille" id="gr" style="margin-top:10px"></div></div>`;
+  $("#cs").onchange=e=>{ S.chantier=e.target.value; rendre() };
+  $$("[data-ong]",Z).forEach(b=>b.onclick=()=>{ S.chOng=b.dataset.ong; rendre() });
+  if(!c){ $("#docs").innerHTML=`<div class="carte mut">Aucun chantier.</div>`; return }
+  docsChantier(c,sd); photosChantier(c,sd); setTimeout(ecouteDocs,500);
+  $("#ph2").onchange=e=>$("#ph").onchange(e);
+  $("#ph").onchange=async e=>{ const F=[...e.target.files]; e.target.value=""; if(!F.length) return; for(const f of F){ await enFile({id:"f:"+Date.now()+Math.random(),le:new Date().toISOString(),chemin:`${dosChantier(c)}/${sd.photos||"Photos"}/${f.name||("photo_"+Date.now()+".jpg")}`,blob:f,ecraser:false,apercu:await apercus(f)}) }
+    toast(DEMO?"Démo : les photos ne sont pas envoyées":`${F.length} photo(s) en cours d'envoi`); if(!DEMO) envoyerFile().then(()=>photosChantier(c,sd,true)) } }
+async function docsChantier(c,sd){ const Z=$("#docs"); const R=[["Plans",sd.plans||"Plans"],["Fiches techniques",sd.fiches||"Fiches techniques"],["Détails techniques",sd.details||"Détails techniques"]];
+  if(DEMO){ const D=S.docsDemo[c.uid]||{}; Z.innerHTML=R.map(([t])=>`<div class="carte"><h2>${t}</h2>${(D[t]||[]).map(n=>`<div class="lig"><span>📄 ${nomFichierHTML(n)}</span><span class="mut">ouvrir</span></div>`).join("")||`<p class="mut">Aucun document.</p>`}</div>`).join(""); return }
+  if(!navigator.onLine){ Z.innerHTML=`<div class="carte mut">Les documents s'affichent quand le téléphone a du réseau.</div>`; return }
+  const parts=await Promise.all(R.map(async([t,dos])=>{ try{ const E=(await listerDossier(`${dosChantier(c)}/${dos}`)).filter(e=>e[".tag"]==="file").sort((a,b)=>a.name.localeCompare(b.name,"fr")); return [t,E] }catch(e){ return [t,null] } }));
+  Z.innerHTML=parts.map(([t,E])=>`<div class="carte"><h2>${t}</h2>${E===null?`<p class="mut">Dossier introuvable.</p>`:E.length?E.map(e=>`<div class="lig"><span>📄 ${nomFichierHTML(e.name)}</span><a href="#" data-ouv="${esc(e.path_lower)}">ouvrir</a></div>`).join(""):`<p class="mut">Aucun document.</p>`}</div>`).join("");
+  $$("[data-ouv]",Z).forEach(a=>a.onclick=async ev=>{ ev.preventDefault(); const w=window.open("","_blank"); try{ const r=await api("files/get_temporary_link",{path:a.dataset.ouv}); if(w) w.location=r.link; else location.href=r.link }catch(e){ if(w) w.close(); toast("Impossible d'ouvrir le document") } }) }
+/* aperçus manquants (photos prises avant la 1.4 ou déposées directement dans Dropbox) : créés à partir des miniatures de Dropbox, 25 par 25 */
+const APX={encours:new Set()};
+async function synchroApercus(dir,E){ if(DEMO||!navigator.onLine||APX.encours.has(dir)) return; APX.encours.add(dir);
+  try{ const rel=String(dir).replace(/^\/Gaston Miesse\/Dossiers chantiers IH pour ouvriers/i,""), adir=`${APP.base}/_apercus${rel}`; let deja=new Set();
+    try{ (await listerDossier(adir)).forEach(e=>deja.add(String(e.name).toLowerCase())) }catch(e){ if(e.status!==409) throw e }
+    const manq=E.filter(e=>!deja.has((e.name+".mini.txt").toLowerCase())||!deja.has((e.name+".grand.txt").toLowerCase()));
+    for(let i=0;i<manq.length;i+=25){ const L=manq.slice(i,i+25);
+      for(const [k,taille] of [["mini","w480h320"],["grand","w1024h768"]]){
+        const r=await api("files/get_thumbnail_batch",{entries:L.map(e=>({path:e.path_lower,format:"jpeg",size:taille,mode:"fitone_bestfit"}))},{rpcContenu:true});
+        for(let j=0;j<r.entries.length;j++){ const x=r.entries[j]; if(x[".tag"]!=="success") continue; const nom=L[j].name;
+          try{ await ecrireFichier(`${adir}/${nom}.${k}.txt`,new Blob(["data:image/jpeg;base64,"+x.thumbnail],{type:"text/plain"}),true) }catch(e){ console.warn(e) } } } } }
+  catch(e){ console.warn("aperçus",e) } finally{ APX.encours.delete(dir) } }
+/* photo en grand dans l'application : la miniature s'affiche tout de suite, puis une version 1024 px (Dropbox la prépare, quelques centaines de Ko) ; « Original » pour la pleine taille */
+async function ouvrirPhoto(p,nom,mini){ const o=document.createElement("div"); o.className="lb";
+  o.innerHTML=`<div class="lbh"><span>${esc(nom||"")}</span><button type="button" class="lbx" aria-label="Fermer">×</button></div><img alt="" src="${mini||""}"><div class="lbb"><button type="button" class="btn" id="lbo">Original (pleine taille)</button></div>`;
+  document.body.appendChild(o); const fermer=()=>{ o.remove(); if(o._u) URL.revokeObjectURL(o._u) }; o.querySelector(".lbx").onclick=fermer; o.onclick=e=>{ if(e.target===o) fermer() };
+  o.querySelector("#lbo").onclick=async()=>{ const w=window.open("","_blank"); try{ const r=await api("files/get_temporary_link",{path:p}); if(w) w.location=r.link }catch(e){ if(w) w.close(); toast("Original indisponible") } };
+  try{ const r=await api("files/get_thumbnail_v2",{resource:{".tag":"path",path:p},format:"jpeg",size:"w1024h768",mode:"fitone_bestfit"},{contenu:true,brut:true}); const u=URL.createObjectURL(await r.blob()); if(!o.isConnected){ URL.revokeObjectURL(u); return } o._u=u; o.querySelector("img").src=u }catch(e){ console.warn(e) } }
+async function photosChantier(c,sd,force){ const G=$("#gr"); if(!G) return; if(DEMO){ G.innerHTML=`<p class="mut" style="grid-column:1/-1">Les photos du chantier s'affichent ici.</p>`; return }
+  if(!navigator.onLine){ G.innerHTML=`<p class="mut" style="grid-column:1/-1">Hors ligne.</p>`; return }
+  try{ const E=(await listerDossier(`${dosChantier(c)}/${sd.photos||"Photos chantier"}`)).filter(e=>e[".tag"]==="file"&&/\.(jpe?g|png|heic|webp)$/i.test(e.name)).sort((a,b)=>String(b.server_modified).localeCompare(String(a.server_modified))).slice(0,24);
+    if(!E.length){ G.innerHTML=`<p class="mut" style="grid-column:1/-1">Pas encore de photo.</p>`; return }
+    synchroApercus(`${dosChantier(c)}/${sd.photos||"Photos"}`,(await listerDossier(`${dosChantier(c)}/${sd.photos||"Photos"}`)).filter(e=>e[".tag"]==="file"&&/\.(jpe?g|png|heic|heif|webp)$/i.test(e.name)));
+    const r=await api("files/get_thumbnail_batch",{entries:E.map(e=>({path:e.path_lower,format:"jpeg",size:"w256h256"}))},{rpcContenu:true});
+    G.innerHTML=r.entries.map((x,i)=>x[".tag"]==="success"?`<img alt="${esc(E[i].name)}" src="data:image/jpeg;base64,${x.thumbnail}" data-ouv="${esc(E[i].path_lower)}">`:"").join("");
+    $$("img[data-ouv]",G).forEach(im=>im.onclick=()=>ouvrirPhoto(im.dataset.ouv,im.alt,im.src)) }
+  catch(e){ G.innerHTML=`<p class="mut" style="grid-column:1/-1">Dossier photos introuvable.</p>` } }
+
+/* ---------------- questions au bureau ---------------- */
+/* une photo supprimée par le bureau (plateforme ou Dropbox) disparaît aussi ici ; l'application ne supprime jamais de photo */
+function photosRestantes(q){ const V=q.vigs||[], K=S.plan&&S.plan.questionsPhotos&&S.plan.questionsPhotos[q.id]; if(!K) return V; const k=new Set(K.map(x=>String(x).toLowerCase())); return V.filter((v,i)=>!q.photos||!q.photos[i]||k.has(String(q.photos[i]).toLowerCase())) }
+/* aperçus pour la plateforme : 320 px et 1280 px (côté le plus long) */
+async function apercus(f){ try{ const u=URL.createObjectURL(f); const im=await new Promise((ok,ko)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=ko; i.src=u });
+  const fait=(px,q)=>{ const k=Math.min(1,px/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement("canvas"); c.width=Math.max(1,Math.round(im.naturalWidth*k)); c.height=Math.max(1,Math.round(im.naturalHeight*k)); c.getContext("2d").drawImage(im,0,0,c.width,c.height); return c.toDataURL("image/jpeg",q) };
+  const r={mini:fait(320,.75),grand:fait(1280,.75)}; URL.revokeObjectURL(u); return r }catch(e){ return null } }
+/* miniature 160 px gardée sur le téléphone (affichage hors ligne dans « Mes questions ») */
+async function vignette(f){ try{ const u=URL.createObjectURL(f); const im=await new Promise((ok,ko)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=ko; i.src=u });
+  const k=160/Math.max(im.naturalWidth,im.naturalHeight), c=document.createElement("canvas"); c.width=Math.max(1,Math.round(im.naturalWidth*Math.min(1,k))); c.height=Math.max(1,Math.round(im.naturalHeight*Math.min(1,k)));
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); return c.toDataURL("image/jpeg",.7) }catch(e){ return "" } }
+function vueQuestions(Z){ const Ch=S.plan?S.plan.chantiers:[], Rp=(S.plan&&S.plan.reponses)||{};
+  Z.innerHTML=`${DEMO?`<div class="demo">Mode démonstration : la question n'est pas envoyée.</div>`:""}<div class="carte"><h2>Poser une question au bureau</h2>
+    <label class="f">Dossier<select id="qc">${optChantiers(S.chantier||"",true,true)}</select></label>
+    <label class="f">Question<textarea id="qt" placeholder="Votre question…"></textarea></label>
+    <div class="duo"><label class="btn" style="cursor:pointer">📷 Prendre une photo<input type="file" accept="image/*" capture="environment" id="qp" hidden></label><label class="btn" style="cursor:pointer">🖼 Depuis la galerie<input type="file" accept="image/*" multiple id="qp2" hidden></label></div>
+    <div class="vigs" id="qpv"></div>
+    <button class="btn pr" id="qe">Envoyer la question</button></div>
+  ${S.qs.filter(q=>!(QV[q.id]&&QV[q.id].archive)).length?`<div class="carte"><h2>Mes questions</h2>${S.qs.filter(q=>!(QV[q.id]&&QV[q.id].archive)).slice().reverse().map(q=>{ const r=Rp[q.id]; return `<div class="lig" style="display:block;${r&&!QV[q.id]?"border-left:4px solid #D33;padding-left:8px":""}">${r&&!QV[q.id]?`<span class="pill p-err">Nouvelle réponse</span> `:""}<div class="mut pt">${esc(jourFr(q.le.slice(0,10)))} · ${esc((chantierDe(q.chantier)||{}).numero||"")}</div><div>${esc(q.texte)}</div>${(q.vigs||[]).length&&photosRestantes(q).length?`<div class="vigs">${photosRestantes(q).map(v=>`<div class="vig">${v?`<img alt="" src="${v}">`:`<span class="n">photo</span>`}</div>`).join("")}</div>`:(q.photos||[]).length?`<div class="mut pt">📷 ${q.photos.length} photo(s) jointe(s)</div>`:""}${r?`<div style="margin-top:6px;background:var(--okf);border-radius:10px;padding:8px 10px"><b>Réponse${r.par?" de "+esc(r.par):""}</b><div>${esc(r.texte)}</div></div><button class="btn sm" data-qarch="${esc(q.id)}" style="margin-top:6px">✓ C'est en ordre : archiver</button>`:`<span class="pill p-att">en attente de réponse</span>`}</div>` }).join("")}</div>`:""}
+  ${S.qs.filter(q=>QV[q.id]&&QV[q.id].archive).length?`<details class="carte"><summary><b>Questions archivées</b> <span class="mut pt">(${S.qs.filter(q=>QV[q.id]&&QV[q.id].archive).length})</span></summary>${S.qs.filter(q=>QV[q.id]&&QV[q.id].archive).slice().reverse().map(q=>{ const r=Rp[q.id]; return `<div class="lig" style="display:block"><div class="mut pt">${esc(jourFr(q.le.slice(0,10)))} · ${esc((chantierDe(q.chantier)||{}).numero||"")}</div><div>${esc(q.texte)}</div>${r?`<div class="mut pt" style="margin-top:4px"><b>Réponse</b> : <span>${esc(r.texte)}</span></div>`:""}</div>` }).join("")}</details>`:""}`;
+  $$("[data-qarch]",Z).forEach(b=>b.onclick=async()=>{ await qMarquer(b.dataset.qarch,"archive"); toast(tr("Question archivée")); rendre() });
+  /* réponses affichées = vues : accusé envoyé au bureau (après 1,5 s à l'écran) */
+  setTimeout(()=>{ if(S.vue!=="q") return; const N=qNonVues(); if(N.length){ Promise.all(N.map(q=>qMarquer(q.id,"vu"))).then(()=>{ const b=document.querySelector('nav [data-v="q"] .bdg'); if(b) b.remove() }) } },1500);
+  /* photos jointes : plusieurs, depuis l'appareil ou la galerie, avec miniatures et croix pour retirer */
+  const P=[]; const majV=()=>{ $("#qpv").innerHTML=P.map((p,i)=>`<div class="vig">${p.v?`<img alt="" src="${p.v}">`:`<span class="n">${esc(p.f.name||"photo")}</span>`}<button type="button" class="x" data-rx="${i}" aria-label="Retirer">×</button></div>`).join("");
+    $$("[data-rx]",$("#qpv")).forEach(b=>b.onclick=()=>{ P.splice(+b.dataset.rx,1); majV() }) };
+  const ajout=async e=>{ const F=[...e.target.files]; e.target.value=""; for(const f of F){ P.push({f,v:await vignette(f)}) } majV() };
+  $("#qp").onchange=ajout; $("#qp2").onchange=ajout;
+  $("#qe").onclick=async()=>{ const t=$("#qt").value.trim(); if(!t){ toast("Écrivez votre question"); return } const id="q"+Date.now().toString(36), c=chantierDe($("#qc").value);
+    const q={id,ouvrier:S.moi&&S.moi.id,chantier:c?c.uid:"",numero:c?c.numero:"",texte:t,le:new Date().toISOString(),photos:[]};
+    /* avec un chantier : dans le dossier Photos du chantier ; sans chantier : dans le dossier de l'ouvrier (rien n'est perdu) ; nom d'origine gardé */
+    const sd=(S.cfg&&S.cfg.sousDossiers)||{}, dir=c&&dosChantier(c)?`${dosChantier(c)}/${sd.photos||"Photos"}`:`${APP.base}/${S.moi?S.moi.id:"inconnu"}/photos`;
+    P.forEach((p,i)=>q.photos.push(`${dir}/${p.f.name||`${id}-${i+1}.jpg`}`));
+    q.photo=q.photos[0]||null;
+    if(!DEMO) for(let i=0;i<P.length;i++) await enFile({id:`f:${id}:${i}`,le:q.le,chemin:q.photos[i],blob:P[i].f,ecraser:false,apercu:await apercus(P[i].f),qid:id,qi:i});
+    if(!DEMO) await enFile({id:"q:"+id,le:q.le+"~q",chemin:`${APP.base}/${S.moi.id}/questions/${id}.json`,texte:JSON.stringify(q,null,1),ecraser:true,qid:id});
+    q.vigs=P.map(p=>p.v||"");
+    S.qs.push(q); LS.set("qs",S.qs); toast(DEMO?"Démo : question non envoyée":"Question envoyée au bureau"); envoyerFile(); rendre() } }
+
+/* ---------------- navigation ---------------- */
+const ICO={jour:'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>',plan:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>',route:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',chantier:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',q:'<path d="M8 9h8M8 13h6"/><path d="M4 5h16v11H9l-5 4z"/>'};
+const VUES=[["plan","Planning",vuePlanning],["chantier","Dossier",vueChantier],["route","Feuille de route",vueRoute],["q","Questions",vueQuestions],["jour","Mes heures",vueJour]];
+function rendre(){ const v=VUES.find(x=>x[0]===S.vue)||VUES[2]; LS.set("vue",v[0]); $("#titre").textContent=S.moi?`${v[1]} · ${S.moi.nom}`:"IH Chantier";
+  const nq=qNonVues().length; $("#nav").innerHTML=VUES.map(([k,l])=>`<button data-v="${k}" ${k==="route"?'class="princ"':""} ${k===v[0]?'aria-current="page"':""}>${k==="q"&&nq?`<span class="bdg">${nq}</span>`:""}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>${l}</button>`).join("");
+  $$("[data-v]").forEach(b=>b.onclick=()=>{ S.vue=b.dataset.v; rendre(); scrollTo(0,0) });
+  try{ v[2]($("#Z")); if(v[0]==="q"&&!DEMO&&mesOuvriers().length>1) $("#Z").insertAdjacentHTML("beforeend",`<button class="btn" onclick="changerOuvrier()">Changer d'ouvrier</button>`) }catch(e){ console.error(e); $("#Z").innerHTML=`<div class="carte"><b>Erreur d'affichage</b><p class="mut">${esc(e.message)}</p></div>` } majEtat() }
+/* ouvriers inscrits sur le compte Dropbox connecté (un compte commun peut en avoir plusieurs) */
+const mesOuvriers=()=>{ const em=(DBX.moi&&DBX.moi.email||"").toLowerCase(); return (S.cfg&&S.cfg.ouvriers||[]).filter(o=>String(o.email||"").toLowerCase()===em) };
+function quiSuisJe(){ const L=mesOuvriers(); if(L.length===1&&!L[0].pin) return L[0]; const id=LS.get("moiId",null); return L.find(o=>o.id===id)||null }
+async function hachePin(id,pin){ const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(id+":"+pin)); return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("") }
+function ecranChoixOuvrier(){ const L=mesOuvriers(); $("#nav").innerHTML="";
+  $("#Z").innerHTML=`<div class="carte"><h2>Qui êtes-vous ?</h2><p class="mut">Choisissez votre nom, puis tapez votre code personnel. C'est à faire une seule fois sur ce téléphone.</p>
+    <label class="f">Votre nom<select id="qo"><option value="">— Choisir —</option>${L.map(o=>`<option value="${esc(o.id)}">${esc(o.nom)}</option>`).join("")}</select></label>
+    <label class="f">Votre code (4 chiffres)<input id="qp" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+    <p class="pill p-err" id="qe" hidden></p><button class="btn pr" id="qv">Valider</button></div>`;
+  $("#qv").onclick=async()=>{ const o=L.find(x=>x.id===$("#qo").value), e=$("#qe"); e.hidden=true; if(!o){ e.textContent="Choisissez votre nom"; e.hidden=false; return }
+    if(o.pin&&await hachePin(o.id,$("#qp").value.trim())!==o.pin){ e.textContent="Code incorrect"; e.hidden=false; return }
+    LS.set("moiId",o.id); LS.set("plan",null); S.plan=null; location.reload() } }
+function changerOuvrier(){ if(!confirm(tr("Changer d'ouvrier sur ce téléphone ?"))) return; LS.set("moiId",null); LS.set("plan",null); location.reload() }
+function ecranConnexion(msg){ $("#nav").innerHTML=""; $("#Z").innerHTML=`<div class="carte"><h2>Bienvenue</h2><p>Connectez-vous avec votre compte Dropbox de la société. C'est à faire une seule fois sur ce téléphone.</p>${msg?`<p class="pill p-err">${esc(msg)}</p>`:""}<button class="btn pr" id="cx">Se connecter avec Dropbox</button>
+  <p class="mut pt" style="margin-top:12px">Ajoutez ensuite l'application sur l'écran d'accueil : iPhone : bouton Partager › « Sur l'écran d'accueil » ; Android : menu ⋮ › « Ajouter à l'écran d'accueil ».</p></div>`; $("#cx").onclick=connecter }
+async function demarrer(){ verifierVersion(); majLangue(); document.documentElement.lang=langue(); if("serviceWorker" in navigator&&!DEMO) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  try{ if(!DEMO){ if(await retourConnexion()){ let r=""; try{ r=sessionStorage.getItem("ihc_retour")||""; sessionStorage.removeItem("ihc_retour") }catch(e){} if(r&&r.startsWith(location.origin)){ LS.set("root",null); location.replace(r); return } } if(!DBX.tok) return ecranConnexion(); if(navigator.onLine){ if(!DBX.root||!DBX.moi) await initCompte(); await resoudreChemins(); await charger() } else S.moi=quiSuisJe()
+      if(!S.moi&&mesOuvriers().length) return ecranChoixOuvrier();
+      if(!S.moi){ $("#Z").innerHTML=`<div class="carte"><h2>Compte non reconnu</h2><p>Le compte Dropbox <b>${esc(DBX.moi&&DBX.moi.email||"?")}</b> n'est pas encore inscrit comme ouvrier dans la plateforme.</p><p class="mut">Demandez au bureau de l'ajouter (Paramètres › Ouvriers), puis rouvrez l'application.</p><button class="btn" id="dx">Se déconnecter</button></div>`; $("#dx").onclick=()=>{ LS.set("tok",null); LS.set("root",null); LS.set("moi",null); location.reload() }; return } }
+    else await charger();
+    rendre(); envoyerFile() }
+  catch(e){ console.error(e); if(!DBX.tok) return ecranConnexion(e.message); if(S.plan&&S.moi) return rendre(); $("#Z").innerHTML=`<div class="carte"><b>Problème de connexion</b><p class="mut">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Réessayer</button></div>` } }
+/* nouvelle version en ligne : l'application se recharge d'elle-même au retour au premier plan */
+async function verifierVersion(){ try{ const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.text()).trim(); if(v&&v!==APP.version){ let deja=""; try{ deja=sessionStorage.getItem("ihc_maj")||"" }catch(e){} if(deja===v) return; try{ sessionStorage.setItem("ihc_maj",v) }catch(e){} toast("Mise à jour de l'application…"); setTimeout(()=>location.replace(location.pathname+"?v="+encodeURIComponent(v)),800) } }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&navigator.onLine) verifierVersion() });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&!DEMO&&DBX.tok&&navigator.onLine){ const av=sigPlan(S.plan); charger().then(()=>{ if(S.moi&&sigPlan(S.plan)!==av) rendreDoux() }).catch(()=>{}) } });
+/* mise à jour immédiate : toutes les 15 s (application ouverte), on regarde si le bureau a publié quelque chose (validation, correction, réponse…) ;
+   si oui, on recharge — sans redessiner pendant une saisie (le formulaire en cours garde ce qui est tapé) */
+const VEIL={rev:null,t:0,v:0,dernier:null};
+/* le bureau dépose chaque publication dans « <ouvrier>/plan/<date>.json » (écriture rapide, sans effacement) ; planning.json reste en secours */
+async function lirePlan(){ const dir=`${APP.base}/${S.moi.id}/plan`; let p=null, nom=null;
+  try{ const r=await api("files/list_folder",{path:dir,limit:2000}); const F=(r.entries||[]).filter(e=>e[".tag"]==="file"&&/\.json$/.test(e.name)).sort((a,b)=>b.name.localeCompare(a.name)); if(F[0]){ nom=F[0].name; p=await lireJson(F[0].path_lower||`${dir}/${F[0].name}`) } }catch(e){}
+  let q=null; if(!p||Date.now()-VEIL.t>600000){ VEIL.t=Date.now(); try{ q=await lireJson(`${APP.base}/${S.moi.id}/planning.json`) }catch(e){} }
+  if(q&&(!p||String(q.maj||"")>String(p.maj||""))) p=q; return {p,nom} }
+async function rafraichirPlan(){ const {p,nom}=await lirePlan(); if(nom) VEIL.dernier=nom; if(!p) return false; const neuf=sigPlan(p)!==sigPlan(S.plan); S.plan=p; LS.set("plan",p); if(!neuf) return true; TRC=null; appliquerCorrections();
+  if(S.moi) rendreDoux(); return true }
+/* 1.9.8 : l'écran ne se redessine que si la publication du bureau a vraiment changé quelque chose (la date seule ne compte pas),
+   jamais pendant une saisie, et en gardant la position de l'écran et les parties dépliées */
+const sigPlan=p=>{ if(!p) return ""; const {maj,...r}=p; return JSON.stringify(r) };
+function rendreDoux(){ const saisie=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&document.activeElement.type!=="checkbox"||$("#tw")||$("#dmT")||$(".lb"); if(saisie){ S.aRendre=true; return }
+  if(S.vue==="chantier"){ const k=kChantiers(); if(k===S.kCh) return }
+  const y=scrollY, ouv=$$("#Z details").map(d=>d.open); rendre(); $$("#Z details").forEach((d,i)=>{ if(ouv[i]) d.open=true }); scrollTo(0,y); requestAnimationFrame(()=>scrollTo(0,y)) }
+const kChantiers=()=>JSON.stringify(((S.plan&&S.plan.chantiers)||[]).map(c=>[c.uid,c.numero,c.nom,c.adresse,c.dossierOuv,(c.taches||[]).length>0]));
+document.addEventListener("focusout",()=>setTimeout(()=>{ if(S.aRendre&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))){ S.aRendre=false; rendreDoux() } },300));
+/* secours toutes les 15 s : y a-t-il une publication plus récente ? */
+async function veilleBureau(){ if(document.hidden||DEMO||!DBX.tok||!navigator.onLine||!S.moi) return;
+  try{ if(Date.now()-VEIL.v>120000){ VEIL.v=Date.now(); verifierVersion() }
+    let r=null; try{ const L=await api("files/list_folder",{path:`${APP.base}/${S.moi.id}/plan`,limit:2000}); const F=(L.entries||[]).filter(e=>e[".tag"]==="file").map(e=>e.name).sort(); r=F[F.length-1]||null }catch(e){}
+    if(!r){ const m=await api("files/get_metadata",{path:`${APP.base}/${S.moi.id}/planning.json`}); r=m&&(m.rev||m.server_modified) }
+    if(!r) return; if(VEIL.rev===null){ VEIL.rev=r; return } if(r===VEIL.rev) return; VEIL.rev=r; await rafraichirPlan() }catch(e){} }
+/* écoute instantanée (Dropbox « longpoll ») du dossier « plan » : Dropbox prévient dès qu'une publication arrive */
+const dodo=ms=>new Promise(z=>setTimeout(z,ms));
+async function ecouteBureau(){ if(VEIL.lp||DEMO) return; VEIL.lp=true;
+  try{ while(!document.hidden&&navigator.onLine&&DBX.tok&&S.moi){
+      if(!VEIL.cur){ let r; try{ r=await api("files/list_folder/get_latest_cursor",{path:`${APP.base}/${S.moi.id}/plan`,recursive:false}) }catch(e){ r=await api("files/list_folder/get_latest_cursor",{path:`${APP.base}/${S.moi.id}`,recursive:false}) } VEIL.cur=r.cursor }
+      let j; try{ const r=await fetch("https://notify.dropboxapi.com/2/files/list_folder/longpoll",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cursor:VEIL.cur,timeout:90})}); if(!r.ok){ VEIL.cur=null; await dodo(5000); continue } j=await r.json() }catch(e){ await dodo(5000); continue }
+      if(j.changes){ VEIL.cur=null; VEIL.rev=null; await rafraichirPlan(); veilleBureau() } if(j.backoff) await dodo(j.backoff*1000) } }
+  catch(e){ VEIL.cur=null } finally{ VEIL.lp=false } }
+/* 1.9.9 : onglet Chantier ouvert → écoute instantanée du dossier ouvriers du chantier : un plan ou une photo ajouté, renommé ou supprimé
+   (depuis la plateforme ou Dropbox) s'affiche aussitôt, sans redessiner tout l'écran */
+const DOCW={lp:false,path:null,cur:null};
+async function ecouteDocs(){ if(DOCW.lp||DEMO) return; DOCW.lp=true;
+  try{ while(!document.hidden&&navigator.onLine&&DBX.tok&&S.moi&&S.vue==="chantier"){ const c=chantierDe(S.chantier), path=c?dosChantier(c):""; if(!path) break;
+      if(DOCW.path!==path){ DOCW.path=path; DOCW.cur=null }
+      if(!DOCW.cur){ try{ DOCW.cur=(await api("files/list_folder/get_latest_cursor",{path,recursive:true})).cursor }catch(e){ await dodo(10000); continue } }
+      let j; try{ const r=await fetch("https://notify.dropboxapi.com/2/files/list_folder/longpoll",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cursor:DOCW.cur,timeout:30})}); if(!r.ok){ DOCW.cur=null; await dodo(5000); continue } j=await r.json() }catch(e){ await dodo(5000); continue }
+      if(j.changes){ DOCW.cur=null; await dodo(800); const c2=chantierDe(S.chantier); if(S.vue==="chantier"&&c2&&dosChantier(c2)===path){ const sd=(S.cfg&&S.cfg.sousDossiers)||{}; docsChantier(c2,sd); photosChantier(c2,sd,true) } }
+      if(j.backoff) await dodo(j.backoff*1000) } }
+  catch(e){ DOCW.cur=null } finally{ DOCW.lp=false } }
+setInterval(()=>{ veilleBureau(); ecouteBureau(); ecouteDocs() },15000); setTimeout(()=>{ veilleBureau(); ecouteBureau() },3000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ VEIL.cur=null; ecouteBureau(); DOCW.cur=null; if(S.vue==="chantier"){ const c=chantierDe(S.chantier), sd=(S.cfg&&S.cfg.sousDossiers)||{}; if(c&&$("#docs")){ docsChantier(c,sd); photosChantier(c,sd,true) } ecouteDocs() } } });
+demarrer();
+</script>
+</body>
+</html>
