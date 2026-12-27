@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="IH Chantier">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icone-ih-192.png"><link rel="icon" type="image/png" href="icone-ih-192.png">
 <title>IH Chantier</title>
 <style>
 :root{--bleu:#0A4527;--acc:#1B7A3E;--fond:#F4F6F9;--bord:#DCE2EA;--txt:#0A4527;--mut:#5F6B7A;--ok:#1F6B47;--okf:#DDF1E6;--att:#8A4510;--attf:#FDECD8;--err:#A32D2D;--errf:#FCEBEB}
@@ -95,7 +95,7 @@ a{color:var(--acc)}
    Photos → directement dans le dossier du chantier (sous-dossier « photos » des paramètres), nom d'origine conservé.
    Sans réseau : tout est gardé sur le téléphone et envoyé au retour de la connexion.
    ===================================================================== */
-const APP={version:"1.0.2",cle:"dyu4yjladkwmeak",              /* clé de l'app Dropbox (renseignée à la mise en ligne) */
+const APP={version:"1.0.3",cle:"dyu4yjladkwmeak",              /* clé de l'app Dropbox (renseignée à la mise en ligne) */
   base:"/Gaston Miesse/Dossiers chantiers IH pour ouvriers/_App chantier"};
 const DEMO=!APP.cle||/[?&]demo=1/.test(location.search);
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
