@@ -1,5 +1,5 @@
 /* IH Chantier : l'application reste ouvrable sans réseau (la page est servie depuis le cache si le réseau manque) */
-const C="ih-chantier-v7", F=["./","index.html","manifest.json","icone-ih-192.png","icone-ih-512.png"];
+const C="ih-chantier-v8", F=["./","index.html","manifest.json","icone-ih-192.png","icone-ih-512.png"];
 self.addEventListener("install",e=>{ e.waitUntil(caches.open(C).then(c=>c.addAll(F))); self.skipWaiting() });
 self.addEventListener("activate",e=>{ e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k!==C).map(k=>caches.delete(k))))); self.clients.claim() });
 self.addEventListener("fetch",e=>{ const u=new URL(e.request.url); if(e.request.method!=="GET"||u.origin!==location.origin) return;
